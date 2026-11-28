@@ -172,11 +172,11 @@ let client = ZapClient::connect(transport)?;`}
             Hanzo IAM Auth
           </h3>
           <p className="text-fd-muted-foreground mb-4">
-            JWT authentication via hanzo.id with external JWT auth support through the ZT controller.
+            JWT authentication via hanzo.ai with external JWT auth support through the ZT controller.
           </p>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div className="p-3 rounded-lg border">
-              <p className="font-medium">hanzo.id JWT</p>
+              <p className="font-medium">hanzo.ai JWT</p>
               <p className="text-xs text-fd-muted-foreground">Native auth</p>
             </div>
             <div className="p-3 rounded-lg border">

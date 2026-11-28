@@ -29,7 +29,7 @@ status: shipped
 
 ## Four pillars of sovereign zero-trust AI
 
-1. **Unified Identity (Hanzo IAM)**: Every human, service account, and autonomous agent authenticates via OIDC/PKCE (`hanzo.id`) or scoped `sk-` keys. SuperAdmin privileges require an IAM-validated `owner == "admin"` claim in the reserved org — org admin never implies platform SuperAdmin.
+1. **Unified Identity (Hanzo IAM)**: Every human, service account, and autonomous agent authenticates via OIDC/PKCE (`hanzo.ai`) or scoped `sk-` keys. SuperAdmin privileges require an IAM-validated `owner == "admin"` claim in the reserved org — org admin never implies platform SuperAdmin.
 2. **Explicit Authorization (`POST /v1/authz/check`)**: Every read and mutation evaluates `(subject, action, resource)` against least-privilege policy before touching data or GPUs.
 3. **KMS-Backed Secrets (`/v1/kms/secrets`)**: Application secrets, signing keys, and provider tokens stay in KMS and inject ephemerally at runtime — never checked into git, env files, or prompts.
 4. **Zero-Trust Overlay & Local Weights (`/v1/network` + Zen 6)**: Services communicate over identity-authenticated overlay tunnels (`/v1/network/identities`, `/v1/network/services`), while open-weight Apache-2.0 `zen6` and `zen6-flash` run entirely on-premise or air-gapped.

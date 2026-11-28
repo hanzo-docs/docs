@@ -1,6 +1,6 @@
 # Multi-tenant Base platform deployment
 # This runs Base with the platform plugin enabled
-# IAM auth via hanzo.id, KMS secrets via kms.hanzo.ai
+# IAM auth via hanzo.ai, KMS secrets via kms.hanzo.ai
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -37,7 +37,7 @@ spec:
                   name: base-platform-secrets
                   key: ADMIN_PASSWORD
             - name: IAM_URL
-              value: "https://hanzo.id"
+              value: "https://hanzo.ai"
             - name: IAM_CLIENT_ID
               valueFrom:
                 secretKeyRef:

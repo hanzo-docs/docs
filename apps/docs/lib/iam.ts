@@ -20,7 +20,7 @@
  */
 import { IAM } from '@hanzo/iam/browser'
 
-const SERVER_URL = process.env.NEXT_PUBLIC_IAM_SERVER_URL || 'https://hanzo.id'
+const SERVER_URL = process.env.NEXT_PUBLIC_IAM_SERVER_URL || 'https://hanzo.ai'
 const CLIENT_ID = process.env.NEXT_PUBLIC_IAM_CLIENT_ID || 'hanzo-docs'
 
 /** Path IAM redirects back to after authorize — this app's own `/callback` route. */

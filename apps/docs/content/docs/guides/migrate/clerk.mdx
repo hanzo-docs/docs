@@ -29,11 +29,11 @@ curl -sS -X POST https://api.hanzo.ai/v1/account/keys \
   -d '{"type":"secret"}'
 
 # 2. list the applications in your org — each carries its own OAuth client id
-curl -sS "https://hanzo.id/v1/iam/applications?owner=acme" \
+curl -sS "https://hanzo.ai/v1/iam/applications?owner=acme" \
   -H "Authorization: Bearer $HANZO_API_KEY"
 
 # 3. read what a login screen for one of them should render
-curl -sS "https://hanzo.id/v1/iam/get-app-login?clientId=$CLIENT_ID&responseType=code" \
+curl -sS "https://hanzo.ai/v1/iam/get-app-login?clientId=$CLIENT_ID&responseType=code" \
   -H "Authorization: Bearer $HANZO_API_KEY"
 ```
 
@@ -74,7 +74,7 @@ without a frontend release.
 | `<SignIn />`, `<SignUp />` | `GET /v1/iam/get-app-login` — branding and every enabled method, from the server |
 | Which factors are switched on | `GET /v1/iam/auth/methods` |
 | `signIn.create`, `signUp.create` | `POST /v1/iam/login`, `POST /v1/iam/signup`, then `POST /v1/iam/signin` |
-| Hosted account portal | `GET /v1/iam/oauth/authorize`, hosted at hanzo.id |
+| Hosted account portal | `GET /v1/iam/oauth/authorize`, hosted at hanzo.ai |
 | Session | `/v1/iam/sessions`, one per `{owner}/{name}/{application}` |
 | Session token (JWT) | `POST /v1/iam/oauth/token` |
 | Networkless verification | `GET /v1/iam/.well-known/jwks` |
@@ -120,7 +120,7 @@ curl -sS -X POST \
 Hanzo:
 
 ```bash
-curl -sS -X POST https://hanzo.id/v1/iam/invitations \
+curl -sS -X POST https://hanzo.ai/v1/iam/invitations \
   -H "Authorization: Bearer $HANZO_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{
@@ -153,12 +153,12 @@ curl -sS -X POST https://api.clerk.com/v1/actor_tokens \
 Hanzo:
 
 ```bash
-curl -sS -X POST https://hanzo.id/v1/iam/assume \
+curl -sS -X POST https://hanzo.ai/v1/iam/assume \
   -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"org":"acme"}'
 
-curl -sS -X POST https://hanzo.id/v1/iam/release \
+curl -sS -X POST https://hanzo.ai/v1/iam/release \
   -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"org":"acme"}'
@@ -178,7 +178,7 @@ the session JWT locally against a JWKS and bounds a revoked session by its
 `GET /v1/iam/.well-known/jwks`, and when you need the answer now:
 
 ```bash
-curl -sS -X POST https://hanzo.id/v1/iam/oauth/introspect \
+curl -sS -X POST https://hanzo.ai/v1/iam/oauth/introspect \
   -H "Authorization: Bearer $HANZO_API_KEY" \
   -H 'Content-Type: application/x-www-form-urlencoded' \
   -d "token=$ACCESS_TOKEN"
@@ -200,7 +200,7 @@ OIDC client with React bindings rather than a component library. What replaces
 the screens is the other half of the same problem: `GET /v1/iam/get-app-login`
 returns one application's branding and every sign-in method it has switched on,
 with client secrets masked, so a screen you draw yourself grows a new provider
-button the moment somebody enables one. The hosted alternative is hanzo.id.
+button the moment somebody enables one. The hosted alternative is hanzo.ai.
 
 **No JWT templates.** Clerk mints a differently-shaped token per integration —
 Supabase, Firebase, Hasura — from a template you edit in the dashboard. Tokens

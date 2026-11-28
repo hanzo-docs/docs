@@ -212,7 +212,7 @@ base.collection('tasks').subscribe(recordId, (e) => {
             </div>
             <div className="p-3 rounded-lg border">
               <p className="font-medium">Hanzo IAM</p>
-              <p className="text-xs text-fd-muted-foreground">SSO via hanzo.id, SAML/OIDC</p>
+              <p className="text-xs text-fd-muted-foreground">SSO via hanzo.ai, SAML/OIDC</p>
             </div>
             <div className="p-3 rounded-lg border">
               <p className="font-medium">API Rules</p>

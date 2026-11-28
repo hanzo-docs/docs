@@ -61,7 +61,7 @@ const HEAD = [
   '',
   'Sign up free with a wallet. Get an API key free. A small free allowance to try it. Top up in USDC or USDT over the API to raise your limits and pay as you go. No human required.',
   '',
-  `- Wallet sign-up: \`GET /v1/iam/web3/nonce?chain=evm&address=<address>\` on hanzo.id, sign the message it describes with EIP-191, \`POST /v1/iam/web3/verify\`, exchange the code with \`POST /v1/iam/oauth/token\`, then \`POST /v1/account/keys\` on api.hanzo.ai. A first-seen wallet gets its own account and organization with a small free allowance to try it. The whole flow as one TypeScript file: [Agents: start here](${ORIGIN}/docs/agents.md).`,
+  `- Wallet sign-up: \`GET /v1/iam/web3/nonce?chain=evm&address=<address>\` on hanzo.ai, sign the message it describes with EIP-191, \`POST /v1/iam/web3/verify\`, exchange the code with \`POST /v1/iam/oauth/token\`, then \`POST /v1/account/keys\` on api.hanzo.ai. A first-seen wallet gets its own account and organization with a small free allowance to try it. The whole flow as one TypeScript file: [Agents: start here](${ORIGIN}/docs/agents.md).`,
   `- [Headless, step by step](${ORIGIN}/docs/agents/headless.md): each request and its answer: challenge, signature, verify, token, key, limits, a 429, the USDC or USDT deposit and the balance.`,
   `- [auth.md](${ORIGIN}/auth.md): the wallet flow, the device flow, API keys and revocation, with IAM's discovery documents.`,
   `- [Agents: start here](${ORIGIN}/docs/agents.md): a credential, the free tier, the first call, MCP, Kai, rate limits and spend control.`,

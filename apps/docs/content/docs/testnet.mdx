@@ -13,8 +13,8 @@ its own books and its own chain, and only one of them takes real money.
 
 | | API | Web app | Sign-in | Runs | Money |
 |---|---|---|---|---|---|
-| **mainnet** | `https://api.hanzo.ai` | hanzo.ai | hanzo.id | the current release | real cards |
-| **testnet** | `https://api-test.hanzo.ai` | test.hanzo.ai | hanzo.id | the same release as mainnet, always | Square sandbox only |
+| **mainnet** | `https://api.hanzo.ai` | hanzo.ai | hanzo.ai | the current release | real cards |
+| **testnet** | `https://api-test.hanzo.ai` | test.hanzo.ai | hanzo.ai | the same release as mainnet, always | Square sandbox only |
 | **devnet** | `https://api-dev.hanzo.ai` | app-dev.hanzo.ai | id-dev.hanzo.ai | the `dev` branch, minutes after each push | Square sandbox only |
 
 <Callout>
@@ -34,7 +34,7 @@ curl https://api-test.hanzo.ai/v1/models
 
 Testnet and devnet do not accept API keys: an `sk-` key authenticates on
 mainnet only. Authenticate with an account token. Testnet takes your Hanzo
-account's token, the one hanzo.id issues; devnet takes only a devnet account's
+account's token, the one hanzo.ai issues; devnet takes only a devnet account's
 token, issued by id-dev.hanzo.ai (see [Signing in](#signing-in)). `hanzo auth
 token` prints the token for the network the CLI is on:
 
@@ -52,7 +52,7 @@ follow:
 ```bash
 hanzo network use devnet    # api-dev.hanzo.ai, signing in at id-dev.hanzo.ai
 hanzo auth login
-hanzo network use mainnet   # back to api.hanzo.ai and hanzo.id
+hanzo network use mainnet   # back to api.hanzo.ai and hanzo.ai
 ```
 
 ## Signing in
@@ -64,9 +64,9 @@ testnet and is never mixed with your production books.
 
 **Devnet has accounts of its own.** It runs code that is still being built, so it
 never sees a production credential: its identity is id-dev.hanzo.ai, a token
-from hanzo.id is refused at api-dev.hanzo.ai, and a devnet token is refused at
+from hanzo.ai is refused at api-dev.hanzo.ai, and a devnet token is refused at
 api.hanzo.ai. Sign in at id-dev.hanzo.ai, or on app-dev.hanzo.ai, with a devnet
-account; your hanzo.id account does not exist there.
+account; your hanzo.ai account does not exist there.
 
 ## Paying with a sandbox card
 

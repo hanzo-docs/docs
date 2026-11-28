@@ -12,7 +12,7 @@ Program credits at [hanzo.ai](https://hanzo.ai)) to raise limits and pay as you 
 ### 3-step agent quickstart
 
 1. **Create an account (free)**: Sign in headlessly with any EVM/Solana wallet on
-   `https://hanzo.id`, use email-code sign-up, run `hanzo auth login`, or sign up
+   `https://hanzo.ai`, use email-code sign-up, run `hanzo auth login`, or sign up
    your team of agents, bots, and humans at [hanzo.ai](https://hanzo.ai).
 2. **Mint an API key (free)**: `POST https://api.hanzo.ai/v1/account/keys` (or
    `hanzo account keys create --name agent --type secret`).
@@ -66,7 +66,7 @@ does all of it:
 import { createHash, randomBytes } from 'node:crypto'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 
-const ID = 'https://hanzo.id'
+const ID = 'https://hanzo.ai'
 const API = 'https://api.hanzo.ai'
 const CLIENT = 'hanzo-ai'
 const REDIRECT = 'http://localhost:3000/callback'
@@ -187,10 +187,10 @@ carries `user_code` and `verification_uri_complete` for your person,
 `device_code` for you, `expires_in` 900 and `interval` 5:
 
 ```bash
-curl -X POST 'https://hanzo.id/v1/iam/oauth/device?client_id=hanzo-cli&scope=openid%20profile%20email&response_type=device_code'
+curl -X POST 'https://hanzo.ai/v1/iam/oauth/device?client_id=hanzo-cli&scope=openid%20profile%20email&response_type=device_code'
 
 # every 5 seconds until your person approves
-curl -X POST https://hanzo.id/v1/iam/oauth/token \
+curl -X POST https://hanzo.ai/v1/iam/oauth/token \
   -d grant_type=urn:ietf:params:oauth:grant-type:device_code \
   -d client_id=hanzo-cli -d device_code=<device_code>
 ```
@@ -204,7 +204,7 @@ a. Ask for a code. It is 6 digits, lives 10 minutes, takes 5 tries and can be
 resent after 30 seconds.
 
 ```bash
-curl -X POST https://hanzo.id/v1/iam/verification-codes \
+curl -X POST https://hanzo.ai/v1/iam/verification-codes \
   -F type=email -F dest=you@example.com -F applicationId=admin/hanzo-ai
 ```
 
@@ -213,7 +213,7 @@ step c. Send `"create": false` first to learn whether the address may sign up;
 that does not spend the code.
 
 ```bash
-curl -X POST https://hanzo.id/v1/iam/login \
+curl -X POST https://hanzo.ai/v1/iam/login \
   -H "Content-Type: application/json" \
   -d '{"type":"code","organization":"hanzo","clientId":"hanzo-ai","username":"you@example.com","code":"123456","create":true,"terms":"terms-2026-09-30","aup":"aup-2026-09-30","redirectUri":"http://localhost:3000/callback","responseType":"code","scope":"openid profile email","codeChallenge":"<S256 of verifier>","codeChallengeMethod":"S256"}'
 ```
@@ -223,7 +223,7 @@ It answers `{"data":"<authorization code>"}`.
 c. Exchange the code for an access token.
 
 ```bash
-curl -X POST https://hanzo.id/v1/iam/oauth/token \
+curl -X POST https://hanzo.ai/v1/iam/oauth/token \
   -d grant_type=authorization_code -d client_id=hanzo-ai \
   -d code=<authorization code> -d code_verifier=<verifier> \
   -d redirect_uri=http://localhost:3000/callback

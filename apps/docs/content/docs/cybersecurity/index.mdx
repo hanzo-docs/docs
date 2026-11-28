@@ -30,7 +30,7 @@ status: shipped
 
 | Layer | Canonical endpoints & primitives | Security guarantee | Status |
 |---|---|---|---|
-| **Identity & AuthZ** | Hanzo IAM (`hanzo.id`), `POST /v1/authz/check`, `GET /v1/audit` | Verified principal per request; explicit least-privilege authorization; tamper-evident audit logs | `shipped` |
+| **Identity & AuthZ** | Hanzo IAM (`hanzo.ai`), `POST /v1/authz/check`, `GET /v1/audit` | Verified principal per request; explicit least-privilege authorization; tamper-evident audit logs | `shipped` |
 | **Secrets & KMS** | `GET /v1/kms/secrets`, `POST /v1/kms/secrets`, `POST /v1/security/scans` | Secrets stored in KMS, never in prompts or repos; rule-based secret leak scanning | `shipped` |
 | **Command & Prompt Gating** | `POST /v1/decisions` (`agent.command-risk@1`), `POST /v1/risk/score` | Calibrated `allow < ask < deny` verdicts that can only tighten — never loosen — deterministic policy | `shipped` |
 | **Execution Isolation** | `POST /v1/sandbox/lease`, `POST /v1/sandbox/{id}/exec` | Untrusted code, exploits, and tool execution confined to ephemeral microVMs | `shipped` |

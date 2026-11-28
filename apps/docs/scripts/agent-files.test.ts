@@ -92,7 +92,8 @@ describe('auth.md', () => {
   const src = read('auth.md');
 
   it('names IAM and the API as the servers, and every step an agent takes', () => {
-    expect(src).toContain('https://hanzo.id/.well-known/openid-configuration');
+    expect(src).toContain('https://hanzo.ai/.well-known/openid-configuration');
+    expect(src).not.toContain('hanzo.id');
     expect(src).toContain('https://api.hanzo.ai/.well-known/oauth-protected-resource');
     for (const step of ['/v1/iam/web3/nonce', '/v1/iam/web3/verify', '/v1/iam/oauth/token', '/v1/account/keys', 'hanzo auth login', '/v1/iam/oauth/device'])
       expect(src).toContain(step);
@@ -100,6 +101,6 @@ describe('auth.md', () => {
 
   it('names no address but an absolute https one', () => {
     for (const [, href] of src.matchAll(/\]\(([^)]+)\)/g)) expect(href).toMatch(/^https:\/\//);
-    expect(src).not.toMatch(/https?:\/\/(?!hanzo\.id|api\.hanzo\.ai|hanzoskills\.com|hanzo\.sh|platform\.hanzo\.ai|localhost:3000)/);
+    expect(src).not.toMatch(/https?:\/\/(?!hanzo\.ai|api\.hanzo\.ai|hanzoskills\.com|hanzo\.sh|platform\.hanzo\.ai|localhost:3000)/);
   });
 });

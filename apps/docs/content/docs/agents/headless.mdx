@@ -14,11 +14,11 @@ Each request below, with its answer. The same flow as one file:
 ## 1. Ask for a challenge
 
 ```bash
-curl 'https://hanzo.id/v1/iam/web3/nonce?chain=evm&address=0xYOUR_ADDRESS'
+curl 'https://hanzo.ai/v1/iam/web3/nonce?chain=evm&address=0xYOUR_ADDRESS'
 ```
 
 ```json
-{"status":"ok","msg":"","data":{"domain":"hanzo.id","uri":"https://hanzo.id/login","statement":"Sign in to Hanzo. This request will not trigger a blockchain transaction or cost any gas.","nonce":"f2e7f942d43d6a73662cbf57b28a1b65","issuedAt":"2026-10-26T22:48:28Z","expirationTime":"2026-10-26T22:58:28Z","version":"1"}}
+{"status":"ok","msg":"","data":{"domain":"hanzo.ai","uri":"https://hanzo.ai/login","statement":"Sign in to Hanzo. This request will not trigger a blockchain transaction or cost any gas.","nonce":"f2e7f942d43d6a73662cbf57b28a1b65","issuedAt":"2026-10-26T22:48:28Z","expirationTime":"2026-10-26T22:58:28Z","version":"1"}}
 ```
 
 The challenge lives 10 minutes.
@@ -29,12 +29,12 @@ Build this CAIP-122 message from `data` and sign it with EIP-191
 `personal_sign`:
 
 ```text
-hanzo.id wants you to sign in with your Ethereum account:
+hanzo.ai wants you to sign in with your Ethereum account:
 0xYOUR_ADDRESS
 
 Sign in to Hanzo. This request will not trigger a blockchain transaction or cost any gas.
 
-URI: https://hanzo.id/login
+URI: https://hanzo.ai/login
 Version: 1
 Nonce: f2e7f942d43d6a73662cbf57b28a1b65
 Issued At: 2026-10-26T22:48:28Z
@@ -57,7 +57,7 @@ challenge=$(printf %s "$verifier" | openssl dgst -sha256 -binary | openssl base6
 ```
 
 ```bash
-curl -X POST https://hanzo.id/v1/iam/web3/verify \
+curl -X POST https://hanzo.ai/v1/iam/web3/verify \
   -H 'Content-Type: application/json' \
   -d '{"clientId":"hanzo-ai","chain":"evm","scheme":"secp256k1-eip191","address":"0xYOUR_ADDRESS","message":"<the message, newlines as \n>","signature":"0x<signature>","type":"code","redirectUri":"http://localhost:3000/callback","scope":"openid profile email","codeChallenge":"<challenge>","codeChallengeMethod":"S256"}'
 ```
@@ -79,7 +79,7 @@ organization, `wallet-evm-<16 hex>`, which it administers.
 ## 4. Trade the code for a token
 
 ```bash
-curl -X POST https://hanzo.id/v1/iam/oauth/token \
+curl -X POST https://hanzo.ai/v1/iam/oauth/token \
   -d grant_type=authorization_code -d client_id=hanzo-ai \
   -d code=<authorization code> -d code_verifier=$verifier \
   -d redirect_uri=http://localhost:3000/callback

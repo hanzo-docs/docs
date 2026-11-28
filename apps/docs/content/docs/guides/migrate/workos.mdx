@@ -28,7 +28,7 @@ curl -sS -X POST https://api.hanzo.ai/v1/account/keys \
   -d '{"type":"secret"}'
 
 # 2. attach the IdP — WorkOS's Connection, metadata XML taken verbatim
-curl -sS -X POST https://hanzo.id/v1/iam/providers \
+curl -sS -X POST https://hanzo.ai/v1/iam/providers \
   -H "Authorization: Bearer $HANZO_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{
@@ -40,7 +40,7 @@ curl -sS -X POST https://hanzo.id/v1/iam/providers \
   }'
 
 # 3. read the sign-in methods one application has switched on
-curl -sS "https://hanzo.id/v1/iam/auth/methods?clientId=$CLIENT_ID" \
+curl -sS "https://hanzo.ai/v1/iam/auth/methods?clientId=$CLIENT_ID" \
   -H "Authorization: Bearer $HANZO_API_KEY"
 ```
 
@@ -114,7 +114,7 @@ or bring a deleted account back.
 | WorkOS | Hanzo |
 |---|---|
 | Admin Portal (`POST /portal/generate_link`) | platform.hanzo.ai — their own admin, in their own org |
-| AuthKit hosted login | [hanzo.id](https://hanzo.id), branded by domain |
+| AuthKit hosted login | [hanzo.ai](https://hanzo.ai), branded by domain |
 | Magic Auth | `POST /v1/iam/send-verification-code`, then `POST /v1/iam/login` with the code |
 | MFA enrolment | `/v1/iam/mfa/setup/initiate`, then `/v1/iam/mfa/setup/enable` |
 | Passkeys | `/v1/iam/webauthn/signin/begin` and `/finish` |
@@ -154,12 +154,12 @@ has to carry the right pair.
 Hanzo:
 
 ```bash
-curl -sS -X POST https://hanzo.id/v1/iam/organizations \
+curl -sS -X POST https://hanzo.ai/v1/iam/organizations \
   -H "Authorization: Bearer $HANZO_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"name":"acme","displayName":"Acme"}'
 
-curl -sS -X POST https://hanzo.id/v1/iam/providers \
+curl -sS -X POST https://hanzo.ai/v1/iam/providers \
   -H "Authorization: Bearer $HANZO_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{
@@ -179,7 +179,7 @@ so nothing is transcribed field by field.
 Sign-in then starts the ordinary way, with no `connection=` on the URL:
 
 ```bash
-curl -sS -i "https://hanzo.id/v1/iam/oauth/authorize?response_type=code&client_id=$CLIENT_ID&redirect_uri=https://app.example.com/callback"
+curl -sS -i "https://hanzo.ai/v1/iam/oauth/authorize?response_type=code&client_id=$CLIENT_ID&redirect_uri=https://app.example.com/callback"
 ```
 
 Which IdPs a sign-in may use is a property of the application, so a login page
@@ -219,7 +219,7 @@ answer is synchronous: there is nothing to assemble.
 **No `generate_link` handoff.** WorkOS mints a single-use URL with an `intent` —
 `sso`, `dsync`, `audit_logs` — good for five minutes, and you email it to somebody
 who has no account with you. Here the customer's admin has an account: invite them
-with `POST /v1/iam/invitations`, they sign in at hanzo.id and administer their own
+with `POST /v1/iam/invitations`, they sign in at hanzo.ai and administer their own
 org in platform.hanzo.ai. Better every day after the first, worse on the first.
 
 **No SCIM Groups.** The directory provisions people and only people:

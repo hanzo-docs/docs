@@ -8,7 +8,7 @@ ways to get one, and they differ in who holds them, not in how they travel.
 
 | Credential | Issued by | Lifetime | Use |
 |------------|-----------|----------|-----|
-| **OAuth2 access token** | Hanzo ID (`hanzo.id`) | Short; refreshable | Dashboards, user-facing apps |
+| **OAuth2 access token** | Hanzo ID (`hanzo.ai`) | Short; refreshable | Dashboards, user-facing apps |
 | **IAM API key** | `POST /v1/iam/keys` | Until deleted | CI/CD, scripts, server-to-server |
 
 Both go in the same header:
@@ -36,7 +36,7 @@ token bound to exactly one org does not need it.
 
 ## OAuth2 via Hanzo ID
 
-[Hanzo ID](https://hanzo.id) is the identity provider. Do not hard-code its
+[Hanzo ID](https://hanzo.ai) is the identity provider. Do not hard-code its
 endpoints — read them from the discovery document, which is the authority:
 
 ```bash
@@ -47,14 +47,14 @@ It publishes, today:
 
 | Endpoint | URL |
 |----------|-----|
-| `issuer` | `https://hanzo.id` |
-| `authorization_endpoint` | `https://hanzo.id/v1/iam/oauth/authorize` |
-| `token_endpoint` | `https://hanzo.id/v1/iam/oauth/token` |
-| `userinfo_endpoint` | `https://hanzo.id/v1/iam/oauth/userinfo` |
-| `jwks_uri` | `https://hanzo.id/v1/iam/.well-known/jwks` |
-| `revocation_endpoint` | `https://hanzo.id/v1/iam/oauth/revoke` |
-| `introspection_endpoint` | `https://hanzo.id/v1/iam/oauth/introspect` |
-| `end_session_endpoint` | `https://hanzo.id/v1/iam/oauth/logout` |
+| `issuer` | `https://hanzo.ai` |
+| `authorization_endpoint` | `https://hanzo.ai/v1/iam/oauth/authorize` |
+| `token_endpoint` | `https://hanzo.ai/v1/iam/oauth/token` |
+| `userinfo_endpoint` | `https://hanzo.ai/v1/iam/oauth/userinfo` |
+| `jwks_uri` | `https://hanzo.ai/v1/iam/.well-known/jwks` |
+| `revocation_endpoint` | `https://hanzo.ai/v1/iam/oauth/revoke` |
+| `introspection_endpoint` | `https://hanzo.ai/v1/iam/oauth/introspect` |
+| `end_session_endpoint` | `https://hanzo.ai/v1/iam/oauth/logout` |
 
 Supported grants: `authorization_code`, `refresh_token`, `client_credentials`,
 `password`, `urn:ietf:params:oauth:grant-type:token-exchange`, and
@@ -69,7 +69,7 @@ Supported grants: `authorization_code`, `refresh_token`, `client_credentials`,
 ### Redirect to Hanzo ID
 
 ```
-https://hanzo.id/v1/iam/oauth/authorize?
+https://hanzo.ai/v1/iam/oauth/authorize?
   client_id=YOUR_CLIENT_ID&
   redirect_uri=https://yourapp.com/callback&
   response_type=code&
@@ -94,7 +94,7 @@ https://yourapp.com/callback?code=AUTH_CODE&state=RANDOM_STATE
 ### Exchange the code for tokens
 
 ```bash
-curl -X POST https://hanzo.id/v1/iam/oauth/token \
+curl -X POST https://hanzo.ai/v1/iam/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d grant_type=authorization_code \
   -d client_id=YOUR_CLIENT_ID \
@@ -126,7 +126,7 @@ required"}` even when the JSON does carry a `grant_type`.
 ### Refreshing a token
 
 ```bash
-curl -X POST https://hanzo.id/v1/iam/oauth/token \
+curl -X POST https://hanzo.ai/v1/iam/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d grant_type=refresh_token \
   -d client_id=YOUR_CLIENT_ID \
@@ -139,7 +139,7 @@ curl -X POST https://hanzo.id/v1/iam/oauth/token \
 A backend with no user in the loop uses `client_credentials`:
 
 ```bash
-curl -X POST https://hanzo.id/v1/iam/oauth/token \
+curl -X POST https://hanzo.ai/v1/iam/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d grant_type=client_credentials \
   -d client_id=YOUR_CLIENT_ID \
@@ -149,7 +149,7 @@ curl -X POST https://hanzo.id/v1/iam/oauth/token \
 ### Revoking
 
 ```bash
-curl -X POST https://hanzo.id/v1/iam/oauth/revoke \
+curl -X POST https://hanzo.ai/v1/iam/oauth/revoke \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d token=THE_TOKEN \
   -d client_id=YOUR_CLIENT_ID \
