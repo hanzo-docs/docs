@@ -128,17 +128,23 @@ Expected responses:
 
 ### Download or build the binary
 
-Release tarballs are published at [`github.com/hanzoai/engine/releases/latest`](https://github.com/hanzoai/engine/releases/latest) for macOS (`arm64` / `amd64` with Metal) and Linux (`amd64` / `arm64` CPU, with cosign signatures):
+Release tarballs are published at [`github.com/hanzoai/engine/releases`](https://github.com/hanzoai/engine/releases) as `hanzo-engine-<os>-<arch>.tar.gz` (`darwin-arm64` and `darwin-amd64` with Metal, `linux-amd64` / `linux-arm64` CPU, `windows-amd64`), containing the `hanzo-engine` binary. Two caveats: tags created without the release workflow finishing carry **no assets**, so `releases/latest/download/...` fails whenever the newest tag is empty — pin a tag that has assets, as below; and each tarball carries cosign `.sig` / `.pem` files only when signing succeeded.
 
-<Tabs items={['macOS (Apple Silicon)', 'Linux (x86_64)', 'Build from source (CUDA / Metal / CPU)']}>
+<Tabs items={['macOS (Apple Silicon)', 'Linux (x86_64)', 'Windows (x86_64)', 'Build from source (CUDA / Metal / CPU)']}>
 <Tab value="macOS (Apple Silicon)">
 ```bash
-curl -fL https://github.com/hanzoai/engine/releases/latest/download/hanzoai-macos-arm64.tar.gz | tar xz
+curl -fL https://github.com/hanzoai/engine/releases/download/v1.7.107/hanzo-engine-darwin-arm64.tar.gz | tar xz
 ```
 </Tab>
 <Tab value="Linux (x86_64)">
 ```bash
-curl -fL https://github.com/hanzoai/engine/releases/latest/download/hanzoai-linux-amd64.tar.gz | tar xz
+curl -fL https://github.com/hanzoai/engine/releases/download/v1.7.104/hanzo-engine-linux-amd64.tar.gz | tar xz
+```
+</Tab>
+<Tab value="Windows (x86_64)">
+```powershell
+curl.exe -fL -o engine.tar.gz https://github.com/hanzoai/engine/releases/download/v1.7.107/hanzo-engine-windows-amd64.tar.gz
+tar xzf engine.tar.gz
 ```
 </Tab>
 <Tab value="Build from source (CUDA / Metal / CPU)">
@@ -165,7 +171,7 @@ hanzo engine list
 hanzo engine serve zen-nano -- --host 127.0.0.1 -p 1234 --no-advertise
 ```
 
-*(If you extracted the standalone `./hanzoai` release binary without the `hanzo` CLI, run `./hanzoai --serve-ip 127.0.0.1 --port 1234 run -m zenlm/zen-nano-0.6b`.)*
+*(If you extracted the standalone release binary without the `hanzo` CLI, run `./hanzo-engine --serve-ip 127.0.0.1 --port 1234 run -m zenlm/zen-nano-0.6b` (`hanzo-engine.exe` on Windows).)*
 
 ### Smoke-test inference
 
@@ -255,7 +261,7 @@ git clone https://github.com/hanzoai/cloud
 (cd cloud && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o ../hanzo-airgap/bin/cloud ./cmd/cloud)
 
 # 2. Fetch the Linux engine binary (or compile from source with CUDA for NVIDIA GPUs)
-curl -fL https://github.com/hanzoai/engine/releases/latest/download/hanzoai-linux-amd64.tar.gz \
+curl -fL https://github.com/hanzoai/engine/releases/download/v1.7.104/hanzo-engine-linux-amd64.tar.gz \
   | tar xz -C hanzo-airgap/bin
 
 # 3. Pull model weights locally (either via `hanzo pull` into ~/.cache/huggingface/hub
