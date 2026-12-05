@@ -147,7 +147,7 @@ describe('the first sentence', () => {
 
   // A quotation's own "?" or full stop is not the sentence's: it ends there
   // only when the next sentence starts there. The four texts it once cut, as
-  // the document carries them (POST /v1/books/ask, GET /v1/deploy/session/
+  // the document carries them (POST /v1/finance/ask, GET /v1/deploy/session/
   // userinfo, POST /v1/iam/oauth/device/info, sandbox.Blob `entries`).
   it('runs past a quotation the sentence goes on after', () => {
     expect(
