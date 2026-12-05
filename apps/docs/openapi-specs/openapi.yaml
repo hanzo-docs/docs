@@ -12606,7 +12606,7 @@ components:
           type: boolean
         scanId:
           description: |-
-            ScanID is the scanned document's file hash, as GET /v1/books/inbox and the scan
+            ScanID is the scanned document's file hash, as GET /v1/finance/inbox and the scan
             draft report it. It is the idempotency key: re-booking the same scan writes nothing.
           type: string
         voucher:
@@ -94883,7 +94883,7 @@ paths:
       - blueprint
       x-app: blueprint
       x-public: true
-  /v1/books/accounts:
+  /v1/finance/accounts:
     get:
       description: |-
         Returns the org's chart of accounts — the seeded fixed chart every
@@ -94921,7 +94921,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/ask:
+  /v1/finance/ask:
     post:
       description: |-
         Answers a plain-language question about the caller's own books — "what is my
@@ -94961,7 +94961,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/bank/import:
+  /v1/finance/bank/import:
     post:
       description: |-
         Takes a bank statement as RAW BYTES — the file exactly as downloaded, OFX, QFX or CSV, not wrapped in JSON — parses every row, books it against the caller org's own ledger, and answers the tally: how many rows were seen, how many vouchers posted, how many inflows reconciled, how many raised a question, how many were own-account transfers, and how many were skipped.
@@ -94988,7 +94988,7 @@ paths:
       - books
       x-app: books
       x-public: true
-  /v1/books/bank/sync:
+  /v1/finance/bank/sync:
     post:
       description: |-
         Pulls every connected bank (Plaid/Teller) for the caller's org, maps each
@@ -95021,7 +95021,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/bank/transactions:
+  /v1/finance/bank/transactions:
     get:
       description: |-
         Returns the org's normalized bank transactions, newest first —
@@ -95066,7 +95066,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/bank/unreconciled:
+  /v1/finance/bank/unreconciled:
     get:
       description: |-
         Returns the org's unmatched bank inflows and their open clarifying
@@ -95104,7 +95104,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/export:
+  /v1/finance/export:
     get:
       description: |-
         Returns the complete financial package for the caller's org over
@@ -95175,7 +95175,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/gl:
+  /v1/finance/gl:
     get:
       description: |-
         Returns the org's most recent GL Entry rows, newest first. This is the raw
@@ -95218,7 +95218,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/inbox:
+  /v1/finance/inbox:
     get:
       description: |-
         Returns the org's open document queue — everything uploaded but not yet
@@ -95282,7 +95282,7 @@ paths:
       - books
       x-app: books
       x-public: true
-  /v1/books/metrics:
+  /v1/finance/metrics:
     get:
       description: |-
         Returns the org's deterministic SaaS-metrics snapshot over an optional
@@ -95336,7 +95336,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/pnl:
+  /v1/finance/pnl:
     get:
       description: |-
         Returns the org's accrual-basis Profit & Loss over an optional (from, to]
@@ -95386,7 +95386,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/position:
+  /v1/finance/position:
     get:
       description: |-
         Returns the org's Balance Sheet as of `to` (empty = all time), with the
@@ -95427,7 +95427,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/questions:
+  /v1/finance/questions:
     get:
       description: |-
         Returns the clarifying questions the caller's own recent GL raises — the
@@ -95466,7 +95466,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/rules:
+  /v1/finance/rules:
     get:
       description: |-
         Returns the org's auto-categorization rules, highest priority first. A rule
@@ -95542,7 +95542,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/scan:
+  /v1/finance/scan:
     post:
       description: |-
         Takes a receipt or invoice as RAW BYTES — a PDF, an image or plain text, uploaded under its own content type, not wrapped in JSON — extracts what the document says, resolves the vendor's expense category, and answers a DRAFT carrying a balanced voucher proposed for it.
@@ -95569,7 +95569,7 @@ paths:
       - books
       x-app: books
       x-public: true
-  /v1/books/scan/book:
+  /v1/finance/scan/book:
     post:
       description: |-
         Posts a reviewed scanned bill to the ledger. It is the scanner's ONLY write:
@@ -95614,7 +95614,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/sync:
+  /v1/finance/sync:
     post:
       description: |-
         Ingests the caller's OWN org from commerce into BOTH ledgers (live and sandbox)
@@ -95643,7 +95643,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/transactions:
+  /v1/finance/transactions:
     get:
       description: |-
         Returns the org's booked ledger as a single-line register, newest
@@ -95717,7 +95717,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/trial:
+  /v1/finance/trial:
     get:
       description: |-
         Returns the org's trial balance over an optional [from, to] window of
@@ -95768,7 +95768,7 @@ paths:
       x-app: books
       x-public: true
       x-tool: true
-  /v1/books/vendors:
+  /v1/finance/vendors:
     get:
       description: |-
         Returns the org's vendor book: each canonical vendor, the alias spellings a

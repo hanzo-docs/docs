@@ -106,7 +106,7 @@ The left column is Stripe's product surface, not just its payments core.
 | Webhook endpoints | `/v1/webhook` (8) — the signing secret leaves the server on create and on rotate only |
 | Delivery attempts and replays | `GET /v1/webhook/{id}/deliveries`, `POST /v1/webhook/{id}/test` |
 | Inbound provider events | `POST /v1/commerce/webhooks/{provider}` — the signature is the authentication |
-| Sigma and Reporting | `GET /v1/books/gl` and `GET /v1/books/pnl`, from the 25 accounting operations |
+| Sigma and Reporting | `GET /v1/finance/gl` and `GET /v1/finance/pnl`, from the 25 accounting operations |
 | Dashboard graphs | `/v1/o11y` (381) |
 
 `amount` on a usage row is whole cents, rounded; `decimal` beside it is the same
@@ -257,7 +257,7 @@ authoritative and write both.
 **Sales tax is a number on the cart, not a filing product.** `taxCents` stays
 zero until checkout resolves the shopper's region, and the total is subtotal
 plus shipping plus tax. There is no registrations-and-returns surface on this
-API; `/v1/books` and `GET /v1/billing/ledger` give you the books to file from.
+API; `/v1/finance` and `GET /v1/billing/ledger` give you the books to file from.
 
 **You do not post your own meter events.** Stripe lets you meter your product's
 own units and price them against a `price_…`. Here the rate authority at
