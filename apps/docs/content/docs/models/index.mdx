@@ -12,8 +12,8 @@ ones you can download, and which ids the gateway serves right now.**
 | Family | Role | Weights | Reach it at | Status |
 |---|---|---|---|---|
 | <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><BrandIcon name="enso" size={16} /> **[Enso](/docs/models/enso)**</span> | routes: `enso-auto`, the default, and four paid tiers, each a chain of frontier models under one id and one price, and the `auto` router | router code open ([hanzoai/engine](https://github.com/hanzoai/engine)); tiers hosted | `enso-auto`, `enso-flash`, `enso-pro`, `enso-max`, `enso-ultra`; `model: "auto"` | shipped |
-| <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><BrandIcon name="kai" size={16} /> **[Kai](/docs/models/kai)**</span> | decides: typed, calibrated answers to bounded questions | hosted, not published; served by API only | `model: "kai"` on [`POST /v1/decisions`](/docs/decisions) | live: kai-1.2, $0.021 per million input tokens |
-| <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><BrandIcon name="zen" size={16} /> **[Zen](/docs/models/zen)**</span> | reasons: agentic coding that runs locally, marketing copy and assets; also vision, speech, embeddings | open, on [Hugging Face](https://huggingface.co/zenlm) | `zen*` ids on `/v1/chat/completions` | shipped |
+| <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><BrandIcon name="kai" size={16} /> **[Kai](/docs/models/kai)**</span> | decides: typed, calibrated answers to bounded questions | hosted, not published; served by API only | `model: "kai"` on [`POST /v1/decisions`](/docs/decisions) | live · $0.021 per million input tokens |
+| <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><BrandIcon name="zen" size={16} /> **[Zen](/docs/models/zen)**</span> | reasons: open-weight frontier reasoning, agentic coding, multimodal vision, speech, embeddings — 1-click local private AI in [Hanzo Desktop](https://hanzo.app) & [`hanzo-engine`](https://github.com/hanzoai/engine), or hosted | open weights on [Hugging Face](https://huggingface.co/zenlm) | `zen*` ids on `/v1/chat/completions` or local via `hanzo-engine` | shipped (Zen 6) · Zen 7 final release pipeline |
 | <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><BrandIcon name="hanzo" size={15} /> **[Creative AI](/docs/models/creative)**</span> | generates: cinematic video, high-fidelity imagery, 3D meshes, foley, voice, music | proprietary checkpoints over open foundations; private weights | studio nodes (`studio.hanzo.ai`) & gated API | research preview · [Apply](https://hanzo.ai/research-access?track=creative) |
 | **Policy** | governs: deterministic allow / ask / deny | — | your rules, in every Decision Program | a part of Hanzo Decision, not a model |
 
@@ -29,16 +29,18 @@ action, and a model can make a verdict stricter, never looser.
 
 | Name | What it is | Status |
 |---|---|---|
-| **Kai-1.7** | multimodal decision intelligence and adaptive reasoning | early access preview · [Guide](/docs/decisions/early-access) · [Request access](https://hanzo.ai/research-access?track=kai) |
-| **Zen 7** | the next Zen generation; succeeds Satori | research preview — no weights, no id to call · [Request access](https://hanzo.ai/research-access?track=zen) |
+| **Zen 7 / Mini / Nano / Coder** | 35B-A3B MoDE open-weight flagship, compressed local builds (Zen 7 Mini), `0.6B–4B` distilled edge/mobile (Zen 7 Nano), and agentic coding (Zen 7 Coder) — verified `87.04 tok/s` (`c=1`) / `94.56 tok/s` (`c=8`) on Apple M4 Max via `hanzo-engine` Metal | Apache 2.0 · final benchmark receipts publish alongside signed release weights · [Zen](/docs/models/zen) |
+| **Zen 7 Enterprise** | tenant-isolated organizational deployment branched strictly downstream from verified Public Zen 7 | Private Alpha · [Enroll at hanzo.ai/beta](https://hanzo.ai/beta) |
+| **Zen 7 Cyber** | defensive & authorized security engineering with OpenCyber (`hanzoai/cyber`) and Kai authorization | Private Alpha · [Enroll at hanzo.ai/beta](https://hanzo.ai/beta) |
+| **Satori** | next-generation frontier architecture & long-horizon reasoning research line | Private Alpha · [Enroll at hanzo.ai/beta](https://hanzo.ai/beta) |
+| **Kai Multimodal** | multimodal decision intelligence (vision, audio, video, ASTs) and adaptive reasoning budgets | Private Alpha · [Guide](/docs/decisions/early-access) · [Enroll at hanzo.ai/beta](https://hanzo.ai/beta) |
 | **Koma** | cinematic video generation and shot continuity | research preview · [koma](https://hanzo.ai/koma) · [Apply](https://hanzo.ai/research-access?model=koma) |
 | **Iro** | high-fidelity creative image synthesis and art direction | research preview · [iro](https://hanzo.ai/iro) · [Apply](https://hanzo.ai/research-access?model=iro) |
 | **Mori** | production-ready geometric 3D mesh and PBR generation | research preview · [mori](https://hanzo.ai/mori) · [Apply](https://hanzo.ai/research-access?model=mori) |
 | **Oto** | synchronized foley sound effects and acoustic modeling | research preview · [oto](https://hanzo.ai/oto) · [Apply](https://hanzo.ai/research-access?model=oto) |
 | **Koe** | expressive speech performance and dialogue synthesis | research preview · [koe](https://hanzo.ai/koe) · [Apply](https://hanzo.ai/research-access?model=koe) |
 | **Uta** | structural music composition and multi-track stems | research preview · [uta](https://hanzo.ai/uta) · [Apply](https://hanzo.ai/research-access?model=uta) |
-| **Satori** | a video-generation line, never trained | retiring; replaced by Zen 7 |
-| **Jin** | a multimodal model specified in [HIP-0003](https://hips.hanzo.ai/docs/hip-0003-jin-multimodal-ai-architecture) | not built; no weights |
+| **Jin** | a multimodal model specified in [HIP-0003](https://hips.hanzo.ai/docs/hip-0003-jin-multimodal-ai-architecture) | specification |
 | **Enso Diffusion** | a sparse mixture-of-experts diffusion transformer, forked from DiT-MoE: [zenlm/enso](https://github.com/zenlm/enso) | research code, no released weights |
 | **Enso Browser** | a Firefox-based desktop browser | not released |
 
@@ -85,9 +87,9 @@ covers what happens when the balance runs out.
 
 Hanzo AI maintains a public model and system card registry across [Hugging Face (`huggingface.co/hanzoai`)](https://huggingface.co/hanzoai) and [ZenLM (`huggingface.co/zenlm`)](https://huggingface.co/zenlm), organizing its first-party architecture across 5 functional families:
 
-1. **Kai — Unified Multimodal Decision Intelligence (`hanzoai/kai-*`)**: Calibrated, typed decision models. Hosted API on `POST /v1/decisions` (`kai-1.3`, `kai-1.4`, `kai-1.5`, `kai-1.6`, and the unified multimodal target `kai-1.7`), alongside specialized baselines (`kai-1-agent`, `kai-1-multilingual`).
+1. **Kai — Decision Intelligence (`hanzoai/kai-*`)**: Calibrated, typed decision models served via hosted API on `POST /v1/decisions` (`model: "kai"`), plus Private Alpha multimodal decision intelligence at [hanzo.ai/beta](https://hanzo.ai/beta).
 2. **Enso — Intelligent Routing (`hanzoai/enso-*`)**: Dynamic prompt routing across cost, latency, and quality tiers (`enso-auto`, `enso-flash`, `enso-pro`, `enso-max`, `enso-ultra`).
-3. **Zen — Generative Intelligence (`zenlm/zen6*`)**: Open-weight foundation models for agentic coding, reasoning, and multimodality (`zen6`, `zen6-flash`, `zen6-coder`, `zen-vl`, `zen-embedding`, `zen-reranker`).
+3. **Zen — Open-Weight Generative Intelligence (`zenlm/zen7*`, `zenlm/zen6*`)**: Apache 2.0 open-weight models for local private AI, agentic coding, reasoning, and multimodality — including the **Zen 7 (35B-A3B MoDE)** family (`Zen 7`, `Zen 7 Mini`, `Zen 7 Nano`, `Zen 7 Coder`) and **Zen 6** (`zen6`, `zen6-flash`, `zen6-coder`, `zen-vl`, `zen-embedding`, `zen-reranker`).
 4. **Guard — Safety & Oversight (`hanzoai/guard`, `zooai/lifeguard`)**: Deterministic policy gateways and consequence-grounded evaluation suites (redirected from `zoo-labs/lifeguard`).
 5. **Agent Systems (`hanzoai/kata`, `hanzoai/gen`)**: Autonomous DAG execution and software engineering agent runtimes.
 

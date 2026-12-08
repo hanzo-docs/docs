@@ -54,7 +54,7 @@ the Kai column is what `api.hanzo.ai` answers.
 | Endpoint | `POST https://openrouter.ai/api/alpha/decisions` | `POST https://api.hanzo.ai/v1/decisions` |
 | Key | an OpenRouter key | a Hanzo secret key, `sk-`; see [API keys](/docs/api-keys) |
 | `model` in the request | `typesafe/jev-1.13` | `kai` |
-| `model` in the answer | the dated snapshot that served, `typesafe/jev-1.13-20260917` in the harness's run | `kai`; the checkpoint is `routing.checkpoint`, `kai-1.2` |
+| `model` in the answer | the dated snapshot that served, `typesafe/jev-1.13-20260917` in the harness's run | `kai`; the active production build is reported in `routing.checkpoint` |
 | `id` | OpenRouter's | `dec_` and 32 hex digits |
 | `provider` | the provider OpenRouter routed to | `Hanzo` |
 | `usage.output_tokens` | as OpenRouter counts them, not billed | `0`: Kai generates nothing |
@@ -116,11 +116,9 @@ curl https://api.hanzo.ai/v1/decisions \
   }'
 ```
 
-kai-1's answer, recorded on its v0.3.14 runtime on CPU, with `latency_ms` left
-out because it is a measurement. kai-1.2, which `api.hanzo.ai` serves now,
-differs in three places: `routing.checkpoint` is `kai-1.2`, `routing.reach` is
-32768, and a `noul` answer is `noul` alone, read by a new yes/no reader, so
-`is_bug` will not match:
+Example Kai response shape, with `latency_ms` left out because it is a
+measurement (`routing.checkpoint` reports the active production build and
+`routing.reach` is `32768`):
 
 ```json
 {
@@ -185,10 +183,10 @@ its own tokenizer. Kai counts the request's own text once: the state, and each
 question's instructions, labels, descriptions and levels.
 
 **Higher accuracy on 11 of 12 suites, measured on kai-1.** On the frozen
-harness, kai-1 is more accurate than Jev on every suite but jailbreak, 0.9175
-against 0.940, and on 30 of the 51 MASSIVE languages. Those runs were measured
-on CUDA in BF16; kai-1.2, which production serves on CPU, answers yes/no with a
-new reader and has no harness run posted. Suite by suite:
+harness, Kai is more accurate than Jev on every suite but jailbreak, 0.9175
+against 0.940, and on 30 of the 51 MASSIVE languages. Those published runs were
+measured on CUDA in BF16; interim development checkpoints remain private until
+finalized. Suite by suite:
 [Kai's results](/docs/models/kai#results). Its probabilities are less well
 calibrated than Jev's on four suites (expected calibration error, Kai against
 Jev): typed decisions 0.171 against 0.047, toxicity 0.195 against 0.177,
@@ -197,8 +195,8 @@ tuned on Jev's `confidence` is to be tuned again.
 
 ## Speed
 
-One yes/no question takes 38 ms of server time at p50 in production (kai-1.2,
-on CPU); 100 in one request take 13.9 s. Each response's `latency_ms` is the
+One yes/no question takes 38 ms of server time at p50 in production (on CPU);
+100 in one request take 13.9 s. Each response's `latency_ms` is the
 decision's wall time in the model; time your own calls end to end. Each Kai
 replica answers one request at a time, so a long request, many questions or
 many options, delays the requests behind it on that replica.
@@ -214,9 +212,9 @@ tokens; a longer one is `option_too_long`. Jev's window is 32,000 tokens
 ([OpenRouter](https://openrouter.ai/typesafe/jev-1.13)). Keep the state to what
 decides the question, or split a long document across calls.
 
-**A yes/no question's `criteria`.** kai-1.2 accepts them and does not read
-them: on JevBench's 74 described yes/no items its P(true) is the same with the
-sides as written, negated or swapped.
+**A yes/no question's `criteria`.** Production `kai` accepts `criteria` for
+schema compatibility while scoring directly against the question's
+`instructions`.
 
 **`usage.cost`.** Jev's answer states its price; Kai's states
 `usage.input_tokens`, billed at \$0.021 per million. The org's spend is

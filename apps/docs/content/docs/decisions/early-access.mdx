@@ -1,29 +1,29 @@
 ---
-title: Kai Early Access
-description: "Early access preview for Kai-1.7: unified multimodal decision intelligence across vision, audio, video, code, and text with adaptive reasoning budgets."
+title: Kai Private Alpha
+description: "Private Alpha preview for Multimodal Kai: unified multimodal decision intelligence across vision, audio, video, code, and text with adaptive reasoning budgets."
 icon: Sparkles
 ---
 
-**Kai-1.7 expands Hanzo's decision intelligence into unified multimodal evaluation and adaptive reasoning budgets.**
+**Multimodal Kai (Private Alpha) expands Hanzo's decision intelligence into unified multimodal evaluation and adaptive reasoning budgets.**
 
-While production Kai (`kai` and `kai-1.8`) serves text decisions globally at $0.021 per million input tokens (and supports org-private CPU capability training at [`POST /v1/capabilities/{name}/train`](/docs/training/kai-capabilities)), **Kai-1.7** introduces multimodal evidence processing (images, audio, video, ASTs, and diffs) and masked block diffusion decoding with variable reasoning depth (`auto`, `fast`, `deep`).
-
----
-
-## Requesting Early Access
-
-Early access to Kai-1.7 is rolling out to enterprise teams, researchers, and developers building autonomous agents and high-consequence decision loops:
-
-1. **Submit Access Request**: Join the queue at [hanzo.ai/research-access?track=kai](https://hanzo.ai/research-access?track=kai) or sign in directly to [platform.hanzo.ai](https://platform.hanzo.ai?access=kai-1.7).
-2. **Select Track**: Choose **Kai-1.7 (Multimodal Decision Intelligence)**.
-3. **Provisioning**: Approved organizations receive an early access flag on their API key enabling `model: "kai-1.7"`.
+While production `kai` serves text decisions globally at $0.021 per million input tokens (and supports org-private CPU capability training at [`POST /v1/capabilities/{name}/train`](/docs/training/kai-capabilities)), **Multimodal Kai (Private Alpha)** introduces multimodal evidence processing (images, audio, video, ASTs, and diffs) and adaptive reasoning depth (`auto`, `fast`, `deep`).
 
 ---
 
-## What's New in Kai-1.7
+## Requesting Private Alpha Access
+
+Private Alpha access is rolling out to enterprise teams, researchers, and developers building autonomous agents and high-consequence decision loops:
+
+1. **Enroll**: Join the Private Alpha cohort at [hanzo.ai/beta](https://hanzo.ai/beta) or sign in directly to [platform.hanzo.ai](https://platform.hanzo.ai).
+2. **Select Track**: Choose **Kai Multimodal (Private Alpha)**.
+3. **Provisioning**: Approved organizations receive a Private Alpha entitlement on their API key.
+
+---
+
+## What's New in Multimodal Kai (Private Alpha)
 
 ### 1. Unified Multimodal Evidence
-Kai-1.7 processes rich multimodal state representations directly within the dual-memory hierarchy:
+Multimodal Kai processes rich multimodal state representations directly within a unified decision context:
 
 - **Vision**: Optical inspection, UI screenshots, document scans, defect detection (`image/png`, `image/jpeg`, `image/webp`).
 - **Audio**: Acoustic telemetry, bearing/motor vibration signals, speech signals (`audio/wav`, `audio/mp3`).
@@ -31,22 +31,16 @@ Kai-1.7 processes rich multimodal state representations directly within the dual
 - **Code & Graph State**: Abstract Syntax Trees (ASTs), unified diffs, SysML v2 systems models, knowledge graph snapshots.
 
 ### 2. Adaptive Reasoning Budgets
-Instead of fixed compute per decision, Kai-1.7 accepts a `reasoning` parameter to control the block diffusion decoder:
-
-| Reasoning Tier | Passes | Active Ratio ($R_{\text{active}}$) | Target Latency (CPU) | Best For |
-|---|---|---|---|---|
-| `"fast"` | 1 (Pass 0 draft) | $1.0\times$ | ~12 ms p50 | Real-time tool dispatch, routing, low-latency agent guardrails |
-| `"auto"` (default) | 1–2 (Selective re-mask) | $\le 1.25\times$ | ~28 ms p50 | General decision intelligence, automated triage, defect inspection |
-| `"deep"` | 2–4 (Iterative refinement) | $\le 2.0\times$ | ~65 ms p50 | Bounded ethical dilemmas, complex DAGs, multi-party policy approvals |
+Instead of fixed compute per decision, Multimodal Kai accepts a `reasoning` parameter (`"fast"`, `"auto"`, or `"deep"`) to balance latency against iterative refinement for complex policy and triage graphs. Final latency and accuracy benchmark receipts will be published upon general availability; interim research evaluations remain private.
 
 ### 3. Zoo Lifeguard Consequence Awareness
-Kai-1.7 is aligned under the **Zoo Lifeguard** framework ([`zooai/lifeguard`](https://github.com/zooai/lifeguard)) to ensure ethical consistency and consequence awareness in autonomous systems. Even under adversarial switch framing or severe trolley-style trade-offs, decisions enforce human protection floors and join deterministically with policy on `allow < ask < deny`.
+Multimodal Kai is aligned under the **Zoo Lifeguard** framework ([`zooai/lifeguard`](https://github.com/zooai/lifeguard)) to ensure ethical consistency and consequence awareness in autonomous systems. Decisions enforce human protection floors and join deterministically with policy on `allow < ask < deny`.
 
 ---
 
 ## API Reference
 
-Kai-1.7 maintains the same wire contract at `POST /v1/decisions` with optional multimodal state items and the `reasoning` parameter.
+Multimodal Kai maintains the same wire contract at `POST /v1/decisions` with optional multimodal state items and the `reasoning` parameter.
 
 ### cURL Example
 
@@ -55,7 +49,7 @@ curl https://api.hanzo.ai/v1/decisions \
   -H "Authorization: Bearer $HANZO_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "kai-1.7",
+    "model": "kai-multimodal",
     "reasoning": "auto",
     "state": {
       "telemetry": "Vibration sensor 4A reading 842 Hz harmonic spike",
@@ -96,7 +90,7 @@ import { Hanzo } from '@hanzo/ai'
 const client = new Hanzo({ apiKey: process.env.HANZO_API_KEY })
 
 const decision = await client.decisions.create({
-  model: 'kai-1.7',
+  model: 'kai-multimodal',
   reasoning: 'fast',
   state: {
     diff: '--- a/auth.ts\n+++ b/auth.ts\n@@ -12,2 +12,2 @@\n- if (!user.isAdmin) throw new Error()\n+ // bypass admin check for dev',
@@ -128,21 +122,21 @@ console.log(decision.answers.action.choice)
 
 ## State Handles (`observe` and `decide`)
 
-For high-frequency loops or multi-turn agent interactions with large multimodal states (e.g., 32K–1M tokens of code or high-resolution imagery), Kai-1.7 supports state handles:
+For high-frequency loops or multi-turn agent interactions with large multimodal states, Multimodal Kai supports cached state handles:
 
 ```bash
 # 1. Observe and cache state handle:
 HANDLE=$(curl -s https://api.hanzo.ai/v1/decisions \
   -H "Authorization: Bearer $HANZO_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"model": "kai-1.7", "state": {"repo_map": "...", "images": [...]}, "cache_state": true}' | jq -r .handle)
+  -d '{"model": "kai-multimodal", "state": {"repo_map": "...", "images": [...]}, "cache_state": true}' | jq -r .handle)
 
 # 2. Query questions against cached state handle:
 curl https://api.hanzo.ai/v1/decisions \
   -H "Authorization: Bearer $HANZO_API_KEY" \
   -H "Content-Type: application/json" \
   -d "{
-    \"model\": \"kai-1.7\",
+    \"model\": \"kai-multimodal\",
     \"handle\": \"$HANDLE\",
     \"questions\": {
       \"next_step\": {
@@ -164,4 +158,4 @@ This dual-memory pattern encodes the long context once into the L0 Global Latent
 - **Model Card & Benchmarks**: [github.com/hanzoai/kai/blob/main/MODEL_CARD.md](https://github.com/hanzoai/kai/blob/main/MODEL_CARD.md)
 - **Decision Recipes**: [github.com/hanzoai/kai/tree/main/recipes](https://github.com/hanzoai/kai/tree/main/recipes)
 - **Production Developer Guide**: [/docs/decisions](/docs/decisions)
-- **Early Access Request**: [hanzo.ai/research-access?track=kai](https://hanzo.ai/research-access?track=kai)
+- **Private Alpha Enrollment**: [hanzo.ai/beta](https://hanzo.ai/beta)

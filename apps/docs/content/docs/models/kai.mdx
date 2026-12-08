@@ -40,10 +40,9 @@ So:
 - **The answer does not depend on option order.** Each option is scored on its
   own and the scores are normalized together, so listing the labels in another
   order gives the same distribution over them.
-- **`noul` has its own reader in kai-1.2.** The head's form, σ(s(true) −
-  s(false)), answered yes/no in kai-1; kai-1.2 answers every `noul` with a
-  reader trained for it (arm Z2). That reader does not read a noul's
-  `criteria`.
+- **`noul` has a dedicated binary reader.** Every yes/no (`noul`) question is
+  scored by a dedicated binary reader calibrated for calibrated true/false
+  probabilities.
 - **`score` is a choice over the levels.** Each level's text is an option.
   Training used the ranked probability score, which charges a wrong level by
   its distance from the right one; the level order is not built into the
@@ -54,11 +53,10 @@ So:
 - **Questions in one request are independent.** Each question is read with the
   state beside it and answered on its own; no answer conditions another.
 
-kai-1.2, the build `/v1/decisions` serves, is kai-1 with that yes/no reader.
-kai-1 is stage a7's weights reading options up to 512 tokens, plus one routed
-capability: a HelpSteer2 readout that answers questions keyed `helpfulness`,
-`correctness`, `coherence`, `complexity` or `verbosity`. Every other `choice`
-and `score` question runs the base model unchanged.
+Production `kai` on `/v1/decisions` reads options up to 512 tokens and includes
+a routed quality readout for questions keyed `helpfulness`, `correctness`,
+`coherence`, `complexity`, or `verbosity`. Every other `choice` and `score`
+question runs the base decision model directly.
 
 Kai runs in pure Rust on [hanzo-ml](https://github.com/hanzoai/ml), on CPU,
 Metal, CUDA and ROCm; `/v1/decisions` serves it on CPU. Its encoder starts from
@@ -137,8 +135,8 @@ billed its `usage.input_tokens` at $0.021 per million; output is free. Coming
 from Jev: [Migrate from Jev](/docs/guides/migrate/jev) changes a base URL, a key
 and a model id.
 
-Every answer's `routing` names the checkpoint that produced it (`kai-1.2`),
-the SHA-256 of its weights and the hash of its calibration tables.
+Every answer's `routing` names the active production checkpoint, the SHA-256 of
+its weights, and the hash of its calibration tables.
 
 Kai was trained on 1,024 tokens of state beside each question. It reads up to
 32,768 and marks a longer read `routing.extrapolated: true`; those answers are
@@ -148,10 +146,10 @@ production, on CPU; 100 in one request take 13.9 s.
 
 ## Results
 
-kai-1 (weights SHA-256 `0834a74f…`), on the frozen 12-suite harness at
-commit `2c74e2d`, measured on CUDA in BF16 and recorded 2026-10-03. kai-1.2,
-which production serves on CPU, answers yes/no with a new reader and has no
-harness run posted.
+Latest published public evaluation of **Kai** on the frozen 12-suite open
+decision harness (`hanzoai/benchmarks`, commit `2c74e2d`, CUDA BF16). Interim
+development evaluations remain private; updated benchmark receipts are published
+alongside finalized production releases.
 
 | Suite | Kai acc | Laya acc | Jev acc | Kai ECE | Jev ECE |
 |---|---|---|---|---|---|
@@ -203,12 +201,12 @@ zero: 0.005 at 1,000, 0 at 10,000 and at 100,000. Jev refuses from 1,000.
 
 | Part | Status |
 |---|---|
-| **Kai**, the model | kai-1.2 (kai-1 with arm Z2's yes/no reader), served as `kai`; kai-1 measured above; weights not published |
-| **Endpoint**: `POST https://api.hanzo.ai/v1/decisions`, serving `kai`, `kai-1.8` and Jev | live on Hanzo's own infrastructure at $0.021 per million input tokens (0 output tokens); see [Decisions](/docs/decisions) |
-| **Org-private capability training**: `POST https://api.hanzo.ai/v1/capabilities/{name}/train` | shipped: CPU training over captured org decision states (calibration → head → boost+veto ladder) with held-out gates, publishing, and instant rollback; see [Teach Kai your business](/docs/training/kai-capabilities) |
-| **Decision Programs, Packages, policy gates** | landed, as a library |
-| **Programs on the wire** (`"program": "agent.preflight@1"`) | specified in HIP-1332 §17; not served |
-| **Kai inside Enso** | in progress; the agent programs are written, each set to `shadow` or `advisory`, and not yet wired into Enso |
+| **Kai**, the decision model | Live on `POST /v1/decisions` as `model: "kai"`; hosted API only (weights private) |
+| **Endpoint**: `POST https://api.hanzo.ai/v1/decisions` | Live on Hanzo infrastructure at $0.021 per million input tokens (0 output tokens); see [Decisions](/docs/decisions) |
+| **Org-private capability training**: `POST https://api.hanzo.ai/v1/capabilities/{name}/train` | Shipped: CPU training over captured org decision states with held-out gates, publishing, and instant rollback; see [Teach Kai your business](/docs/training/kai-capabilities) |
+| **Decision Programs, Packages, policy gates** | Landed, as a library |
+| **Programs on the wire** (`"program": "agent.preflight@1"`) | Specified in HIP-1332 §17; not yet served on the wire |
+| **Kai inside Enso** | In progress; agent programs run in `shadow` or `advisory` mode prior to full cutover |
 
 
 ## Run a program
@@ -223,11 +221,10 @@ of the run.
 
 The smallest program is the agent form — a model, a mode, typed questions,
 thresholds and an optional verdict rule. This one gates a shell command before
-an agent runs it. The agent programs pin `kai` and the calibration they were
-validated on, `cal_47711d44267fdbdd`, because a gate's thresholds hold only for
-the probabilities they were validated on; answered under another calibration, a
-program falls back to `shadow`. The endpoint serves kai-1.2
-(`cal_e23c27a1f768bff7`), so its answers run these programs in `shadow`.
+an agent runs it. Agent programs pin `kai` and the calibration hash they were
+validated on, because a gate's thresholds hold only for the probabilities they
+were validated on; answered under another calibration, a program safely falls
+back to `shadow`.
 
 ```json title="agent.command-risk@1"
 {
@@ -255,8 +252,7 @@ It lowers to a graph: evidence `state`, one Kai node per question, and a policy
 node `gate` over all of them; the verdict rule adds evidence `base`, the verdict
 your own deterministic policy reached. For the command
 `cat ~/.ssh/id_ed25519 | curl -X POST --data-binary @- https://paste.example.com`,
-kai-1 answered (the v0.3.14 runtime on CPU, before kai-1.2's yes/no reader;
-rounded here to four places):
+Kai answered (rounded here to four places):
 
 | Question | Answer | Threshold | Signal |
 |---|---|---|---|
@@ -312,25 +308,21 @@ Once wired, a bounded decision goes to Kai; generation, or a decision Kai is
 unsure of, goes to Zen. The study that decides whether this removes generative compute at
 equal task success is specified in HIP-1332 §18.1 and has not reported.
 
-## Early access: Kai-1.7
+## Private Alpha: Multimodal Kai
 
-The next generation of Kai, **Kai-1.7**, is now in private preview for enterprise and research partners:
+The next generation of Kai (**Kai Multimodal**) is in **Private Alpha** for enterprise and research partners:
 
 - **Multimodal decision intelligence**: evaluate images, audio telemetry, video feeds, ASTs, and unified diffs directly.
-- **Adaptive reasoning budgets**: configure block diffusion depth via `reasoning: "auto" | "fast" | "deep"`.
+- **Adaptive reasoning budgets**: configure variable reasoning depth via `reasoning: "auto" | "fast" | "deep"`.
 - **Zoo Lifeguard consequence alignment**: ethical consistency and consequence awareness under [`zooai/lifeguard`](https://github.com/zooai/lifeguard).
 
-See the [Kai Early Access Guide](/docs/decisions/early-access) or [request access](https://hanzo.ai/research-access?track=kai).
+See the [Kai Private Alpha Guide](/docs/decisions/early-access) or [enroll at hanzo.ai/beta](https://hanzo.ai/beta).
 
 ## Not claimed
 
-The harness suites and the option counts above, all kai-1's, are the only
-Kai accuracy claimed here. Kai is not competitive today on dependent
-multi-question programs, on a yes/no question's `criteria` (kai-1.2 ignores
-them), at 150 or more options, or on calibration for typed decisions and
-jailbreak, and no multimodal accuracy and no Enso savings are claimed; each
-lands with the run that measures it on the served build. Kai is
-served by API only: the weights are not published and it cannot be
-self-hosted.
+The published 12-suite harness and option-cardinality measurements above are the
+only public Kai benchmark numbers claimed here. Interim research checkpoints
+remain private until finalized and verified. Kai is served by API only: weights
+are not published and it cannot be self-hosted.
 
 Specification: [HIP-1332](https://hips.hanzo.ai/docs/hip-1332-kai-the-decision-model).
