@@ -228,7 +228,7 @@ function ObjectProperty({
     url.hash = `#${rootId}`;
     url.searchParams.set('s-highlight', name);
     url.searchParams.set('path', encodePath(path));
-    return navigator.clipboard.writeText(url.href);
+    return navigator.clipboard?.writeText?.(url.href).catch(() => {}) ?? Promise.resolve();
   });
 
   return (

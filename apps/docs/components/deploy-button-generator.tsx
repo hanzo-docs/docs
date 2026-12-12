@@ -121,7 +121,7 @@ export function DeployButtonGenerator() {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(snippet);
+      await navigator.clipboard?.writeText?.(snippet).catch(() => {});
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {

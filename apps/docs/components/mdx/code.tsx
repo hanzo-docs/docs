@@ -112,7 +112,7 @@ function Copy({ area }: { area: React.RefObject<HTMLElement | null> }) {
         void navigator.clipboard.writeText(text).then(() => {
           setDone(true);
           setTimeout(() => setDone(false), 1500);
-        });
+        }).catch(() => {});
       }}
     >
       {done ? <Check size={14} color="$color11" /> : <Clipboard size={14} color="$color10" />}

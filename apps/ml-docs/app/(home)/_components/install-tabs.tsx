@@ -19,7 +19,7 @@ function CopyButton({ text }: { text: string }) {
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard?.writeText?.(text).catch(() => {});
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {}

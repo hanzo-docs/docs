@@ -163,7 +163,7 @@ function CopyButton({
       node.replaceWith('\n');
     });
 
-    void navigator.clipboard.writeText(clone.textContent ?? '');
+    void navigator.clipboard?.writeText?.(clone.textContent ?? '').catch(() => {});
   });
 
   return (

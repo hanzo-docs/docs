@@ -68,7 +68,7 @@ export function Corner() {
   const copyMd = async () => {
     try {
       const text = await fetch(md).then((r) => r.text());
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard?.writeText?.(text).catch(() => {});
       setCopiedMd(true);
       setTimeout(() => setCopiedMd(false), 1600);
     } catch {

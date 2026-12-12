@@ -19,7 +19,7 @@ export function Heading<T extends Types = 'h1'>({ as, ...props }: HeadingProps<T
 
     const url = new URL(window.location.href);
     url.hash = props.id;
-    return navigator.clipboard.writeText(url.href);
+    return navigator.clipboard?.writeText?.(url.href).catch(() => {}) ?? Promise.resolve();
   });
 
   if (!props.id) return <As {...props} />;
