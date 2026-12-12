@@ -27,7 +27,7 @@ export function MarkdownCopyButton({
   const [isLoading, setLoading] = useState(false);
   const [checked, onClick] = useCopyButton(async () => {
     const cached = cache.get(markdownUrl);
-    if (cached) return navigator.clipboard.writeText(await cached);
+    if (cached) return navigator.clipboard?.writeText?.(await cached).catch(() => {}) ?? Promise.resolve();
 
     setLoading(true);
 

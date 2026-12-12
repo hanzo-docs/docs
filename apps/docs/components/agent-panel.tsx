@@ -497,7 +497,7 @@ export function AgentBody({
     if (!messages.length) return;
     const text = messages.map((m) => `${m.role === 'user' ? 'User' : 'Hanzo Agent'}: ${m.content}`).join('\n\n');
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard?.writeText?.(text).catch(() => {});
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {

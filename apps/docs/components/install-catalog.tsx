@@ -109,7 +109,7 @@ function Row({ t }: { t: Target }) {
         type="button"
         aria-label={`Copy install for ${t.label}`}
         onPress={() => {
-          void navigator.clipboard.writeText(t.install);
+          void navigator.clipboard?.writeText?.(t.install).catch(() => {});
           setCopied(true);
           setTimeout(() => setCopied(false), 1200);
         }}

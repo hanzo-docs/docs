@@ -100,7 +100,7 @@ export function CopyTypeScriptPanel({
   className?: string;
 }) {
   const [isChecked, onCopy] = useCopyButton(() => {
-    void navigator.clipboard.writeText(code);
+    void navigator.clipboard?.writeText?.(code).catch(() => {});
   });
   const t = useTranslations();
   const useTypeText = t.useTypeInTypeScript.replace('{name}', name);

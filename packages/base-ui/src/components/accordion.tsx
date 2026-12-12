@@ -84,7 +84,7 @@ function CopyButton({ id }: { id: string }) {
     const url = new URL(window.location.href);
     url.hash = id;
 
-    return navigator.clipboard.writeText(url.toString());
+    return navigator.clipboard?.writeText?.(url.toString()).catch(() => {}) ?? Promise.resolve();
   });
 
   return (

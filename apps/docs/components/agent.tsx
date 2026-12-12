@@ -37,7 +37,7 @@ export function Agent() {
   const here = () => window.location.href;
 
   const copy = async (text: string | Promise<string>) => {
-    await navigator.clipboard.writeText(await text);
+    await navigator.clipboard?.writeText?.(await text).catch(() => {});
     setDone(true);
     setTimeout(() => setDone(false), 1600);
   };
