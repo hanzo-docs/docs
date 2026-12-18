@@ -25,9 +25,34 @@ status: shipped
 
 ## Architecture & contract
 
-Each sandbox has an isolated filesystem (`/v1/sandbox/{id}/fs`), exec interface (`/v1/sandbox/{id}/exec`), optional preview ports, and automatic TTL teardown so leaked processes cannot outlive a run.
+Each sandbox runs inside a hardware-virtualized microVM with an isolated filesystem (`/v1/sandbox/{id}/fs`), exec interface (`/v1/sandbox/{id}/exec`), optional preview ports, and automatic TTL teardown so leaked processes cannot outlive a run.
 
 **Primary endpoint:** `POST /v1/sandbox/lease` · **Status:** `shipped` · **Level:** `practitioner`
+
+### Hanzo KVM (`RuntimeClass: kvm`) & Disambiguation
+
+<Callout type="info">
+**Hanzo Kata vs. Hanzo KVM:** **Hanzo Kata** ([`hanzoai/kata`](https://github.com/hanzoai/kata)) is Hanzo's agentic orchestration, closed-loop test repair, and CI/CD workflow product. **Hanzo KVM** (`RuntimeClass: kvm`) is Hanzo's hardware-virtualized KVM microVM isolation layer for sandboxes and multi-tenant workloads.
+</Callout>
+
+Linux KVM clusters schedule sandbox pods onto a single canonical Kubernetes contract:
+
+- **RuntimeClass & handler:** `RuntimeClass: kvm` (`handler: kvm`)
+- **CRI runtime type:** `io.containerd.kvm.v2`
+- **Node qualification label:** `hanzo.ai/kvm=true`
+- **Legacy compatibility:** `kata-clh` is retained only as legacy transitional rollout compatibility while nodes cut over to `kvm`; `SANDBOX_KATA_FC` remains held off in production.
+
+Two implementations sit behind the same `RuntimeClass: kvm` contract so tenant pods and `/v1/sandbox` callers require zero spec changes across runtime upgrades:
+
+| Dimension | `hanzo-kvm` (Transitional) | `hanzo-container` (Target Greenfield) |
+| --- | --- | --- |
+| **Repository / Crate** | [`hanzoai/kvm`](https://github.com/hanzoai/kvm) | [`hanzoai/vm`](https://github.com/hanzoai/vm) (`crates/hanzo-container`) |
+| **Architecture** | Owned Cloud Hypervisor-only Rust runtime fork (`v4.5.0`); zero QEMU, Firecracker, or OpenVMM bloat | Native Rust KVM container runtime reusing `vm-linux` (ARM64 KVM), `vm-ch` (x86_64 Cloud Hypervisor), `vm-guest`, `vm-measure`, and `vm-store` |
+| **Host Paths / Interface** | `/opt/hanzo-kvm`, `/etc/hanzo-kvm`, `io.containerd.kvm.v2` | `io.containerd.kvm.v2` behind identical `RuntimeClass: kvm` |
+| **Guest Hardening** | Guest seccomp enabled by default (`disable_guest_seccomp = false`) | Guest seccomp enforcement + measured boot (`vm-measure`) |
+| **Suspend & Snapshots** | Hardware-isolated microVM lifecycle + virtio-fs volumes | AES-256-GCM S3 suspend/resume (`vm-store`) + `~39 ms` x86_64 memory snapshot restore |
+
+**Retirement gate ([HIP-1146](https://hips.hanzo.ai/docs/hip-1146-sandbox-compute-primitive) / [HIP-1482](https://hips.hanzo.ai/docs/hip-1482-quasar-infrastructure-ha-fencing-and-poai-compute-receipts)):** `hanzo-container` supersedes `hanzo-kvm` behind `RuntimeClass: kvm` (and `hanzoai/kvm` is retired) once it passes full HIP-1146 feature superset qualification and matches or beats `hanzo-kvm` on cold boot p95, snapshot restore p95, and host RSS per pod.
 
 ## Run it across all four surfaces
 
