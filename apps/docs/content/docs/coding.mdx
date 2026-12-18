@@ -44,6 +44,10 @@ Hanzo provides three complementary tools for software engineering:
 
 **[Kata](https://github.com/hanzoai/kata)** is an autonomous agent loop engineered specifically for continuous test repair and CI/CD triage. Rather than generating unconstrained prose, Kata uses **[Kai](/docs/decisions)** typed decisions to evaluate failure logs and **[Enso](/docs/models/enso)** routing to synthesize AST fixes that pass test suites.
 
+<Callout type="info">
+**Disambiguation:** **Hanzo Kata** (`hanzoai/kata`) is Hanzo's agentic orchestration and workflow product. Hardware-virtualized KVM microVM isolation for sandbox pods is **Hanzo KVM** (`RuntimeClass: kvm`, backed by [`hanzoai/kvm`](https://github.com/hanzoai/kvm) and [`hanzoai/vm`](https://github.com/hanzoai/vm) `crates/hanzo-container`) — see [Sandboxes](/docs/concepts/sandboxes).
+</Callout>
+
 ```bash
 # Run tests and let Kata triage and repair failures
 kata run --suite tests/unit

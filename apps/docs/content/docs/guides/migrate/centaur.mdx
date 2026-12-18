@@ -61,7 +61,7 @@ personas behind one bot are several agents, each with its own model, instruction
 |---|---|
 | [`/v1/transport`](/docs/usage/teams) | Slack, Teams, Discord, Telegram, WhatsApp, and GitHub and Linear issues, behind one registry. Pairing and allowlist policy per org; every turn runs as the person who sent it. |
 | [`/v1/agent`](/docs/concepts/agents) | Named agents with model, instructions, tools and schedule; sessions with an ordered durable event log, parent/child trees and an SSE stream. |
-| [`/v1/sandbox`](/docs/concepts/sandboxes) | One gVisor or Kata pod per lease, a per-project volume, exec as the only way in, three clocks to end it. |
+| [`/v1/sandbox`](/docs/concepts/sandboxes) | One hardware-virtualized Hanzo KVM (`RuntimeClass: kvm`) microVM pod per lease, a per-project volume, exec as the only way in, three clocks to end it. |
 | [`/v1/tasks` and `/v1/auto`](/docs/concepts/workflows) | The durable engine, embedded in the process, and the flow editor over it. |
 | `/v1/provider` | Org connectors and each person's own connectors; the GitHub and Linear webhooks that turn an issue comment into a channel turn, mirror issues into the todo and fire automation triggers. |
 | `egress` | Provider keys spent on the caller's behalf, off the managed cluster; a caller asks for a call, never for a key. |
@@ -133,10 +133,18 @@ safe configuration is not the one that ships.
 The sandbox is Hanzo's one compute primitive — a function call, a code-exec session and a long
 agentic run are the same object with different lease lengths — so its isolation was never optional.
 
-- **A virtualization boundary, always.** A sandbox is a pod under a RuntimeClass the deployment
-  names: gVisor by default, Kata with Firecracker or Cloud Hypervisor also installed and switchable
-  by configuration. A cluster that lacks the runtime is refused rather than handed runc. Pods run on
-  a tainted node pool that runs nothing else, in a namespace whose RBAC reaches only that namespace.
+- **A virtualization boundary, always.** A sandbox is a hardware-virtualized microVM pod under
+  **Hanzo KVM** (`RuntimeClass: kvm`, handler `kvm`, `io.containerd.kvm.v2`, node label
+  `hanzo.ai/kvm=true`) — backed by transitional `hanzo-kvm` ([`hanzoai/kvm`](https://github.com/hanzoai/kvm),
+  Cloud Hypervisor-only with `disable_guest_seccomp = false`) and transitioning to greenfield native
+  Rust `hanzo-container` ([`hanzoai/vm`](https://github.com/hanzoai/vm) `crates/hanzo-container`)
+  once [HIP-1146](https://hips.hanzo.ai/docs/hip-1146-sandbox-compute-primitive) and
+  [HIP-1482](https://hips.hanzo.ai/docs/hip-1482-quasar-infrastructure-ha-fencing-and-poai-compute-receipts)
+  qualification gates are satisfied (legacy `kata-clh` is kept only for transitional compatibility
+  and `SANDBOX_KATA_FC` remains held off; not to be confused with **Hanzo Kata**, Hanzo's agentic
+  orchestration product). A cluster that lacks the runtime is refused rather than handed runc. Pods
+  run on a tainted node pool that runs nothing else, in a namespace whose RBAC reaches only that
+  namespace.
 - **Nothing in the pod to steal.** No service-account token, no environment secret, no host path,
   no daemon. Provider keys never enter it. What it holds is a token whose subject is the person who
   leased it — their own bearer exchanged (RFC 8693) for the lease's lifetime with no refresh token,

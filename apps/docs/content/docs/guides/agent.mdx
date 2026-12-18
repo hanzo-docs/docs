@@ -4,7 +4,7 @@ description: "Create stateful autonomous agents on /v1/agent, execute untrusted 
 icon: Bot
 ---
 
-Run stateful coding, security, and operations agents backed by **`hanzoai/gen`** (`/v1/agent`), hardware-isolated **`hanzoai/vm` + `visor`** microVM sandboxes (`/v1/sandbox`), copy-on-write **`hanzoai/vfs`** filesystem snapshots, and deterministic **Kai** completion gates.
+Run stateful coding, security, and operations agents backed by **`hanzoai/gen`** (`/v1/agent`), hardware-isolated **Hanzo KVM** (`RuntimeClass: kvm`, [`hanzoai/kvm`](https://github.com/hanzoai/kvm) / [`hanzoai/vm`](https://github.com/hanzoai/vm) `crates/hanzo-container`) + `visor` microVM sandboxes (`/v1/sandbox`), copy-on-write **`hanzoai/vfs`** filesystem snapshots, and deterministic **Kai** completion gates.
 
 ## 1. Create, Run & Poll a Stateful Autonomous Agent
 
@@ -129,7 +129,7 @@ curl -X POST https://api.hanzo.ai/v1/mcp \
 
 ## 2. Isolate Untrusted Execution in MicroVM Sandboxes (`/v1/sandbox`)
 
-Never run agent-generated shell commands or untrusted patches on shared host kernels. Provision an ephemeral microVM backed by `hanzoai/vm`, `visor`, and `vfs`, run commands, inspect files, pause/snapshot state, and expose preview ports:
+Never run agent-generated shell commands or untrusted patches on shared host kernels. Provision an ephemeral microVM under **Hanzo KVM** (`RuntimeClass: kvm`, backed by `hanzo-kvm` / `hanzo-container`, `visor`, and `vfs`), run commands, inspect files, pause/snapshot state, and expose preview ports:
 
 ```bash
 # 1. Boot an isolated microVM sandbox
@@ -167,5 +167,6 @@ curl -X POST https://api.hanzo.ai/v1/agent/a2a \
 ## Next Steps
 
 - [Coordinate Role-Scoped Agents with A2A Handoffs](/docs/guides/autopilot/multi-agent-workforce) — full multi-agent workforce patterns.
-- [Ephemeral MicroVM Sandboxes](/docs/guides/infrastructure/ephemeral-microvm-sandboxes) — deep dive into `visor` and `hanzoai/vm` isolation.
+- [Ephemeral MicroVM Sandboxes](/docs/guides/infrastructure/ephemeral-microvm-sandboxes) — deep dive into **Hanzo KVM** (`RuntimeClass: kvm`), `hanzo-kvm` vs. `hanzo-container`, and `visor` isolation.
+- [Sandboxes Concept](/docs/concepts/sandboxes) — lease lifecycle, **Hanzo Kata vs. Hanzo KVM** disambiguation, and HIP-1146 / HIP-1482 runtime architecture.
 - [Stop Autonomous Coding Loops Deterministically](/docs/guides/kai/agent-completion-gate) — gate agent merges with Kai.
