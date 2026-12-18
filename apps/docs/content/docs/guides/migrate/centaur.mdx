@@ -137,7 +137,8 @@ agentic run are the same object with different lease lengths — so its isolatio
   **Hanzo KVM** (`RuntimeClass: kvm`, handler `kvm`, `io.containerd.kvm.v2`, node label
   `hanzo.ai/kvm=true`) — backed by transitional `hanzo-kvm` ([`hanzoai/kvm`](https://github.com/hanzoai/kvm),
   Cloud Hypervisor-only with `disable_guest_seccomp = false`) and transitioning to greenfield native
-  Rust `hanzo-container` ([`hanzoai/vm`](https://github.com/hanzoai/vm) `crates/hanzo-container`)
+  Rust `hanzo-container` ([`hanzoai/vm`](https://github.com/hanzoai/vm) `crates/hanzo-container`,
+  native ZAP `zap+unix://` + `zap+vsock://` only — zero `ttrpc`, zero `protobuf`)
   once [HIP-1146](https://hips.hanzo.ai/docs/hip-1146-sandbox-compute-primitive) and
   [HIP-1482](https://hips.hanzo.ai/docs/hip-1482-quasar-infrastructure-ha-fencing-and-poai-compute-receipts)
   qualification gates are satisfied (legacy `kata-clh` is kept only for transitional compatibility
