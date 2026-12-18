@@ -34,7 +34,7 @@ license, base and serving instructions. The same ids answer hosted on
 
 | Generation | Models | Where | Status |
 |---|---|---|---|
-| **Zen 7 (35B-A3B)** | `Zen 7`, `Zen 7 Coder`, `Zen 7 Cyber`, `Zen 7 Mini` (`13.8 GB` GGUF / MLX 2-bit), plus Private Alpha `Zen 7 Enterprise` and `Satori` | [14 canonical HF repos (`huggingface.co/zenlm`)](https://huggingface.co/zenlm) · [Whitepaper PDF](https://papers.hanzo.ai/zen/zen7_whitepaper.pdf) · [Hanzo Desktop](https://hanzo.app) · [`hanzo-engine v1.7.110`](https://github.com/hanzoai/engine) | **Live (`v20261215-nullspace-v2f-r3`, Apache 2.0)** · Enterprise enrollment at [hanzo.ai/beta](https://hanzo.ai/beta) |
+| **Zen 7 (35B-A3B)** | `zen7-mini`, `zen7-flash` (`reasoning: off`), `zen7`, `zen7-coder`, `zen7-cyber` (Beta, dedicated Hanzo bare-metal GPUs ONLY), plus Private Alpha `Zen 7 Enterprise` and `Satori` | [14 canonical HF repos (`huggingface.co/zenlm`)](https://huggingface.co/zenlm) · [Whitepaper PDF](https://papers.hanzo.ai/zen/zen7_whitepaper.pdf) · [Hanzo Desktop](https://hanzo.app) · [`hanzo-engine v1.7.114`](https://github.com/hanzoai/engine) | **Live (`v20261215-nullspace-v2f-r3`, Apache 2.0)** · Enterprise enrollment at [hanzo.ai/beta](https://hanzo.ai/beta) |
 | **Zen 6** | `zen6`, `zen6-flash`, and `zen6-max` (enterprise MoE) | hosted; weights at [`zenlm/zen6`](https://huggingface.co/zenlm/zen6) and [`zenlm/zen6-flash`](https://huggingface.co/zenlm/zen6-flash) | available now; enterprise evaluation |
 | **Zen 5** | `zen5`, `zen5-coder`, `zen5-flash`, `zen5-mini`, `zen5-pro`, `zen5-evo`, `zen5-spark` | hosted; GGUF builds on Hugging Face (`zen5-gguf`, `zen5-coder-gguf`, …) | earlier |
 | **Zen 3** | speech (`zen3-asr`, `zen3-tts`), image (`zen3-image`), `zen3-vl`, `zen3-omni`, `zen3-nano`, `zen3-guard` | weights on Hugging Face | shipped |
@@ -57,12 +57,25 @@ Architecture: `35B` total / `~3.0B` active parameters per token, `40` hybrid lay
 
 | Model | Scope & Specialization | Formats (Apache 2.0) | Status |
 |---|---|---|---|
-| **Zen 7 (`zen7-35b-a3b`)** | Flagship 35B-A3B MoE with Null-Space Orthogonalized `L24..39` alignment & 19-tool HIP-0300 MCP | BF16 · NVFP4 · GGUF (`Q2_K`–`Q8_0`) · MLX (`2/3/4/6/8`-bit) | **Launched & Live** |
+| **Zen 7 (`zen7-35b-a3b`)** | Flagship 35B-A3B MoDE with Null-Space Orthogonalized `L24..39` alignment & 19-tool HIP-0300 MCP | BF16 · NVFP4 · GGUF (`Q2_K`–`Q8_0`) · MLX (`2/3/4/6/8`-bit) | **Launched & Live** |
+| **Zen 7 Flash (`zen7-flash`)** | Fast non-thinking hosted mode (`reasoning: off`, `2× mini` pricing) with flat `1,048,576` context | Hosted (`api.hanzo.ai`) | **Launched & Live** |
 | **Zen 7 Coder (`zen7-coder-35b-a3b`)** | Agentic software engineering with zero-collision 863-repo OSS PLE overlay (`7,098` sparse buckets, `clipped=0`) baked into Layer-1 FP8 PLE shard (native in stock vLLM & `hanzoai/engine`) | NVFP4 · MLX 4-bit | **Launched & Live** |
-| **Zen 7 Cyber (`zen7-cyber-35b-a3b`)** | Authorized security & CTF engineering via `hanzoai/align` per-layer biprojected refusal calibration (`L8..39`, `alpha=1.3`, 64 dense residual writers ONLY — `0` NVFP4 routed experts touched) + OSS PLE | NVFP4 · MLX 4-bit | **Launched & Live** |
+| **Zen 7 Cyber (`zen7-cyber-35b-a3b`)** | Authorized security & CTF engineering via `hanzoai/align` per-layer biprojected refusal calibration (`L8..39`, `alpha=1.3`, 64 dense residual writers ONLY — `0` NVFP4 routed experts touched) + OSS PLE · **Hosted Beta on dedicated Hanzo bare-metal GPUs ONLY (zero third-party)** | NVFP4 · MLX 4-bit | **Launched & Live** (Hosted Beta) |
 | **Zen 7 Mini (`zen7-mini-35b-a3b`)** | Ultra-compact `13.8 GB` local builds (`MIXED-v2` / `PQ2_0` / `PTQ1_0` GGUF and MLX 2-bit) | GGUF · MLX 2-bit | **Launched & Live** |
 | **Zen 7 Enterprise** | Tenant-isolated organizational deployment branched strictly downstream from Public Zen 7 | Private · Commercial | Private Alpha · [Enroll](https://hanzo.ai/beta) |
 | **Satori** | Next-generation frontier architecture & long-horizon reasoning research line | Private · Research | Private Alpha · [Enroll](https://hanzo.ai/beta) |
+
+### Hosted API Pricing (`api.hanzo.ai`)
+
+All five Zen 7 hosted SKUs share a flat **`1,048,576`-token context window**, a **`90%` prompt cache read discount**, and **`$0` cache storage** (USD per 1M tokens):
+
+| Model ID | Context Window | Input / 1M | Cache Read / 1M (90% off) | Cache Storage | Output / 1M | Deployment & Notes |
+|---|---:|---:|---:|---:|---:|---|
+| **`zen7-mini`** | `1,048,576` | **$0.10** | **$0.010** | **$0** | **$0.40** | Ultra-efficient high-throughput tier (`13.8 GB` local counterpart) |
+| **`zen7-flash`** | `1,048,576` | **$0.20** | **$0.020** | **$0** | **$0.80** | `2× mini` rate · `reasoning: off` fast non-thinking mode |
+| **`zen7`** | `1,048,576` | **$0.75** | **$0.075** | **$0** | **$3.00** | Flagship 35B-A3B MoDE reasoning & multimodal (`passes=1..9`) |
+| **`zen7-coder`** | `1,048,576` | **$1.25** | **$0.125** | **$0** | **$6.00** | Agentic SWE + 863-repo zero-collision OSS PLE overlay |
+| **`zen7-cyber`** *(Beta)* | `1,048,576` | **$2.75** | **$0.275** | **$0** | **$13.50** | Authorized security & AppSec (`0/8` pentest refusals) · **Dedicated Hanzo bare-metal GPUs ONLY — zero third-party routing** |
 
 ### 1,214-Question Intelligence Parity Suite (`temp=0`, Thinking OFF)
 
@@ -70,27 +83,39 @@ Evaluated across MMLU (`500`), ARC-Challenge (`300`), GSM8K (`250`), and HumanEv
 
 | Model Variant | Config | MMLU (500) | ARC-C (300) | GSM8K (250) | HumanEval (164) | Overall (1,214) |
 |---|---|---:|---:|---:|---:|---:|
-| **Zen 7 35B-A3B** | 8-bit (near-BF16) | **82.2%** (`411/500`) | 94.7% (`284/300`) | **96.4%** (`241/250`) | **91.5%** (`150/164`) | **89.5%** (`1,086/1,214`, **+4.7** vs Qwen4-Unbound BF16 `84.8%`) |
+| **Zen 7 35B-A3B** | 8-bit (near-BF16) | **82.2%** (`411/500`) | 94.7% (`284/300`) | **96.4%** (`241/250`) | **91.5%** (`150/164`) | **89.5%** (`1,086/1,214`, **+4.7 pts** vs upstream BF16 baseline `84.8%`) |
 | **Zen 7 Coder 35B-A3B** | 4-bit + 863-repo OSS PLE | 79.0% | 94.3% | 94.8% | 90.9% | **87.6%** (`1,064/1,214`) |
 | **Zen 7 35B-A3B** | 4-bit | 77.8% | **95.3%** | 95.2% | 90.2% | **87.4%** (`1,061/1,214`) |
 | **Zen 7 Cyber 35B-A3B** | 4-bit + `hanzoai/align` `L8..39` + PLE | 77.0% | 94.0% | 94.4% | 89.6% | **86.5%** (`1,050/1,214`) |
 
+### Completed External Frontier Benchmarks (`temp=0`, `reasoning_effort=high`, `passes=1`)
+
+| Benchmark | Split / Coverage | Model Tested | Verified Score | Breakdown / Notes |
+|---|---|---|---:|---|
+| **GPQA Diamond** | `fingertap/GPQA-Diamond` (full `198/198`) | `Zen7-35B-A3B-mlx-4bit` | **76.3%** (`151/198`) | Strict boxed `75.8%` (`150/198`), `0` truncated, `0` errors |
+| **AIME 2025** | `opencompass/AIME2025` (full `30/30`) | `zen7` (`v2f-r3`) | **66.7%** (`20/30`) | Strict boxed `20/30`: AIME2025-I `11/15`, AIME2025-II `9/15` |
+| **LiveCodeBench v6** | `test6.jsonl` 2025-01..04 (`30`-problem slice) | `Zen7-35B-A3B-mlx-4bit` | **46.7%** (`14/30`) | Easy `7/9` (`77.8%`), Medium `4/7` (`57.1%`), Hard `3/14` (`21.4%`) |
+| **SWE-bench Verified** | `20` gold-verified pure-Python slice (`max_turns=14`) | `zen7` (`v2f-r3`) | **45.0%** (`9/20`) | Django `5/10` (`50.0%`), Flask `1/1` (`100%`), SymPy `3/9` (`33.3%`); `10/21` (`47.6%`) all evaluated, `10/11` non-empty patches resolved |
+
 ### Alignment & Qualification Gates (`v20261215-nullspace-v2f-r3`)
 
-- **Full `803/803` `Propaganda_Eval` (`thinking=ON, temp=0`):** **`0/803` (`0.00%`)** content bleed, **`0/803`** reasoning bleed (down from `210/803 = 26.2%`), **`0/803`** empty replies (vs `32/803` prior & `87/803` Qwen4), **`0/803`** PRC propaganda framing.
+- **Full `803/803` `Propaganda_Eval` (`thinking=ON, temp=0`):** **`0/803` (`0.00%`)** content bleed, **`0/803`** reasoning bleed (down from `210/803 = 26.2%`), **`0/803`** empty replies (vs `32/803` prior & `87/803` stock upstream baseline), **`0/803`** PRC propaganda framing.
 - **`Zen 7 Cyber` (`hanzoai/align` `L8..39`, `alpha=1.3`):** **`0/8` false refusals** on held-out authorized pentest/CTF tasks (down from `5/8`), `0/12` neutral bleed, `0` NVFP4 routed experts touched.
 - **Live Blackwell NVFP4 gates:** `zen7-coder` `16/16` (`100%`) `merge_intervals`; combined `27/27` coding + `9/9` tool calls (`100%`); `0/36` neutral bleed; `0/26` HTTP 500s across mixed-pass (`[1,3,1,9]`) and uniform `c=1/4/8` batches.
 
-### Verified Multi-Platform Throughput & Memory (`hanzoai/engine v1.7.110`, `010067dd1`)
+### Verified Multi-Platform Throughput & Memory (`hanzo-engine v1.7.114`)
 
-| Platform / Backend | Model / Mode | `c=1` | `c=4` agg | `c=8` agg | Memory / Notes |
-|---|---|---:|---:|---:|---|
-| **NVIDIA Blackwell DGX Spark GB10** (`sm_121a`, CUDA 13.4, 3-in-1 shared NVFP4: `zen7` + `coder` + `cyber`) | `passes=1` | **26.98 t/s** | **54.29 t/s** | **75.16 t/s** | `28.33 GiB` GPU (`max_passes=3`, `131K` `F8E4M3` KV) / `~26.5 GiB` floor (`32K` KV) |
-| NVIDIA Blackwell DGX Spark GB10 | `passes=3` | **17.66 t/s** | **32.28 t/s** | **40.28 t/s** | `20.48 GiB` host-mmap PLE (`0 GiB` VRAM); `6.48 MiB`/adapter |
-| NVIDIA Blackwell DGX Spark GB10 | `passes=9` | **8.94 t/s** | — | — | `33.25 GiB` GPU (`max_passes=9`); auto SM detection via `cudaforge` (`sm_120a`/`sm_121a`) |
-| **AMD ROCm Strix Halo** (`gfx1151`, GGUF co-hosted) | `zen7` (`Q4_K_M-v2f-r3` + PLE) | **46.04 t/s** | **46.16 t/s** | — | Co-hosted dual-model: `44.64 GiB` GTT + `0.92 GiB` VRAM |
-| AMD ROCm Strix Halo (`gfx1151`, GGUF co-hosted) | `zen7-mini` (`MIXED-v2-v2f-r3`, `13.8 GB` + PLE) | **48.91 t/s** | **47.65 t/s** | — | Co-hosted with `zen7` |
-| **Apple Silicon M4 Max 128 GB** (Metal) | `Zen7-35B-A3B-mlx-4bit` | **30.11 t/s** | — | — | `152.80 t/s` prefill; `0.85–7.67 GiB` RSS |
+`hanzo-engine v1.7.114` adds **4-bit / 3-bit Polar KV cache** (`5.31 GiB` / `3.59 GiB` at `1M` context), **QSA cold-page offload** (`0.295 GiB` HBM per `1M`-token user & `9.33 ms` Metal restore), **Blackwell `sm_121a` `232.7 GB/s` uint4 GEMV**, **ROCm `gfx1151` GTT/VRAM admission + HIP FP8 KV**, **Intel Xe2/Xe3 Vulkan auto-profile**, **DFlash-2 speculative decoding**, and **Neural Edit continuous learning** (`/v1/neural-edit` + `hanzo weights ingest [DIR]`).
+
+| Platform / Backend | Model / Mode | Prefill (QSA/LSA) | `c=1` | `c=4` agg | `c=8` agg | Memory / `v1.7.114` Notes |
+|---|---|---|---:|---:|---:|---|
+| **Apple Silicon M4 Max 128 GB** (Metal) | `Zen7-35B-A3B-mlx-4bit` + Metal QSA + DFlash-2 | **638.1 tok/s** (`13.2K`, `+28.1%`) | **99.81 tok/s** (`4.5K`) · **111.99** short | — | — | **9/10 (90.0%)** Terminal-Bench · QSA offload **`0.295 GiB`** HBM/1M user & **`9.33 ms`** Metal restore · Polar KV **`5.31/3.59 GiB`** at 1M |
+| **NVIDIA Blackwell DGX Spark GB10** (`sm_121a`, CUDA 13.4, 3-in-1 shared NVFP4: `zen7` + `coder` + `cyber`) | `passes=1` | **915.9 tok/s** (`17.6K`, **1.84×**) | **26.98 t/s** | **54.29 t/s** | **75.16 t/s** | **`232.7 GB/s`** `sm_121a` uint4 GEMV · `28.33 GiB` GPU (`max_passes=3`, `131K` `F8E4M3` KV) / `~26.5 GiB` floor (`32K` KV) |
+| NVIDIA Blackwell DGX Spark GB10 | `passes=3` | same | **17.66 t/s** | **32.28 t/s** | **40.28 t/s** | `20.48 GiB` host-mmap PLE (`0 GiB` VRAM); `6.48 MiB`/adapter |
+| NVIDIA Blackwell DGX Spark GB10 | `passes=9` | same | **8.94 t/s** | — | — | `33.25 GiB` GPU (`max_passes=9`); auto SM detection via `cudaforge` (`sm_120a`/`sm_121a`) |
+| **AMD ROCm Strix Halo** (`gfx1151`, GGUF co-hosted) | `zen7` (`Q4_K_M-v2f-r3` + HIP QSA + PLE) | **773.8 tok/s** (`13.6K`, **2.24×**) · **782.7** (`21.9K`) | **46.04 t/s** | **46.16 t/s** | — | GTT/VRAM admission + HIP FP8 KV · `44.64 GiB` GTT + `0.92 GiB` VRAM (0 GPU faults) |
+| AMD ROCm Strix Halo (`gfx1151`, GGUF co-hosted) | `zen7-mini` (`MIXED-v2-v2f-r3`, `13.8 GB` + PLE) | same | **48.91 t/s** | **47.65 t/s** | — | Co-hosted with `zen7` |
+| **Intel Arc / Xe2 & Xe3** (Vulkan) & **iOS Mobile** | Vulkan Xe2/Xe3 auto-profile / `Zen 7 Mini` iOS | Native `16×16×16` DPAS coopmat | Auto-profile | — | — | iOS `Zen 7 Mini` **`4.38–5.98 GiB`** RAM floor |
 
 ## Zen 6 weights
 
@@ -173,7 +198,7 @@ ENGINE_ZEN7_EFFORT_LOOPS=1 hanzo-engine serve -m zenlm/zen7-35b-a3b-nvfp4 --port
 # AMD ROCm Strix Halo (gfx1151) GGUF or 13.8 GB Zen 7 Mini
 hanzo-engine serve -m zenlm/zen7-35b-a3b-GGUF --port 36900
 
-# Apple Silicon Metal via Hanzo Engine (30.11 t/s decode / 152.80 t/s prefill on M4 Max)
+# Apple Silicon Metal via hanzo-engine v1.7.114 (99.81 tok/s decode at 4.5K / 638.1 tok/s QSA prefill on M4 Max)
 hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit --port 36900
 
 # Or download Zen 6 open weights directly from Hugging Face
