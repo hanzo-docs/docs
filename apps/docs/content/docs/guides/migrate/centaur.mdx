@@ -135,17 +135,18 @@ agentic run are the same object with different lease lengths — so its isolatio
 
 - **A virtualization boundary, always.** A sandbox is a hardware-virtualized microVM pod under
   **Hanzo KVM** (`RuntimeClass: kvm`, handler `kvm`, `io.containerd.kvm.v2`, node label
-  `hanzo.ai/kvm=true`) — backed by transitional `hanzo-kvm` ([`hanzoai/kvm`](https://github.com/hanzoai/kvm),
-  Cloud Hypervisor-only with `disable_guest_seccomp = false`) and transitioning to greenfield native
-  Rust `hanzo-container` ([`hanzoai/vm`](https://github.com/hanzoai/vm) `crates/hanzo-container`,
-  native ZAP `zap+unix://` + `zap+vsock://` only — zero `ttrpc`, zero `protobuf`)
-  once [HIP-1146](https://hips.hanzo.ai/docs/hip-1146-sandbox-compute-primitive) and
-  [HIP-1482](https://hips.hanzo.ai/docs/hip-1482-quasar-infrastructure-ha-fencing-and-poai-compute-receipts)
-  qualification gates are satisfied (legacy `kata-clh` is kept only for transitional compatibility
-  and `SANDBOX_KATA_FC` remains held off; not to be confused with **Hanzo Kata**, Hanzo's agentic
-  orchestration product). A cluster that lacks the runtime is refused rather than handed runc. Pods
-  run on a tainted node pool that runs nothing else, in a namespace whose RBAC reaches only that
-  namespace.
+  `hanzo.ai/kvm=true`) — backed solely by native Rust **`hanzo-container`**
+  ([`hanzoai/vm`](https://git.hanzo.ai/hanzoai/vm) `crates/hanzo-container`, native `ZAP\x01`
+  `zap+unix://` + `zap+vsock://` only — zero `ttrpc`, zero `protobuf`), qualified under
+  [HIP-1146](https://hips.hanzo.ai/docs/hip-1146-sandbox-compute-primitive) §R9 (`n = 100` live
+  ARM64 `/dev/kvm`, `0/100` failures, Science Ledger `canonical: 855`) and
+  [HIP-1482](https://hips.hanzo.ai/docs/hip-1482-quasar-infrastructure-ha-fencing-and-poai-compute-receipts).
+  The transitional `hanzoai/kvm` Kata fork is retired and archived; legacy `kata-clh` is kept
+  solely as pre-cutover rollback during live node rollout until nodes complete
+  `infra/microvm/node/qualify-kvm-r9.sh` on live k3s, and `SANDBOX_KATA_FC` remains held off
+  (not to be confused with **Hanzo Kata**, Hanzo's agentic orchestration product). A cluster that
+  lacks the runtime is refused rather than handed runc. Pods run on a tainted node pool that runs
+  nothing else, in a namespace whose RBAC reaches only that namespace.
 - **Nothing in the pod to steal.** No service-account token, no environment secret, no host path,
   no daemon. Provider keys never enter it. What it holds is a token whose subject is the person who
   leased it — their own bearer exchanged (RFC 8693) for the lease's lifetime with no refresh token,

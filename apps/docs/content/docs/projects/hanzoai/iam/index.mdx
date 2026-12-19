@@ -26,12 +26,12 @@ SDK** against the endpoints below — one way, no legacy paths (HIP-0111).
 
 | Concern | Component | Notes |
 |---|---|---|
-| HTTP | [`zap-proto/zip`](https://github.com/zap-proto/zip) | Typed `zip.Get[In,Out]` handlers on the `zap-proto/fiber/v3` engine; specificity routing; OpenAPI 3.1 at the edge |
+| HTTP | [`zap-proto/zip`](https://git.hanzo.ai/zap-proto/zip) | Typed `zip.Get[In,Out]` handlers on the `zap-proto/fiber/v3` engine; specificity routing; OpenAPI 3.1 at the edge |
 | Storage | [`hanzoai/orm`](https://github.com/hanzoai/orm) | Typed Go records + KV cache over one `orm.DB` abstraction. Embedded SQLite by default (`hanzoai/sqlite`, pure-Go, WAL) — never Postgres |
 | OIDC / OAuth2 | in-tree | RS256 today; ML-DSA-65 hybrid JWT + real JWKS from the Cert entity. No external OIDC library |
 | Password verify | `internal/cred` | Algorithm resolved from the stored row — argon2id + bcrypt, verify-only, fail-closed |
 | Authorization | [`hanzoai/authz`](https://github.com/hanzoai/authz) | One canonical policy engine, called over ZAP RPC |
-| Inter-service | [`zap-proto`](https://github.com/zap-proto) | Binary RPC service↔service. HTTPS is the external edge only |
+| Inter-service | [`zap-proto`](https://git.hanzo.ai/zap-proto) | Binary RPC service↔service. HTTPS is the external edge only |
 
 ## Endpoints — RFC / OIDC standard (no `/api/`, no vendor verbs)
 
