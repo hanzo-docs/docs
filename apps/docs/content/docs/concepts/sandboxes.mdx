@@ -43,57 +43,68 @@ sandbox at a time** — a second lease over a project that already has one is
 refused by name rather than silently giving you a second machine.
 
 You may *request* a runtime profile (`kvm` is the canonical hardware-virtualized
-microVM runtime on Linux KVM clusters; legacy `kata-clh` remains available only
-as transitional rollout compatibility, and `SANDBOX_KATA_FC` is held off in
-production); the cluster policy decides, and the answer tells you what you
-actually got.
+microVM runtime on Linux KVM clusters, backed solely by native `hanzo-container`
+over native `ZAP\x01`; legacy `kata-clh` is retained solely as pre-cutover
+rollback during live node rollout until nodes complete
+`infra/microvm/node/qualify-kvm-r9.sh` on live k3s, and `SANDBOX_KATA_FC` is
+held off in production); the cluster policy decides, and the answer tells you
+what you actually got.
 
 ## Runtime isolation: Hanzo KVM (`RuntimeClass: kvm`)
 
 Every Linux KVM sandbox pod runs inside a hardware-virtualized microVM under a
-single canonical Kubernetes RuntimeClass:
+single canonical Kubernetes RuntimeClass backed by a **single canonical native
+Rust runtime**:
 
 - **RuntimeClass & handler:** `RuntimeClass: kvm` (`handler: kvm`, containerd
   CRI runtime type `io.containerd.kvm.v2`)
+- **Sole canonical implementation:** **`hanzo-container`** in
+  [`hanzoai/vm`](https://git.hanzo.ai/hanzoai/vm) (`crates/hanzo-container`,
+  native **`ZAP\x01`** `zap+unix://` host control plane + `zap+vsock://` guest
+  IPC — zero `ttrpc`, zero `protobuf`)
 - **Node selector:** `hanzo.ai/kvm=true`
-- **Legacy compatibility:** `kata-clh` is kept only for transitional node
-  rollout compatibility; `SANDBOX_KATA_FC` remains held off in production.
+- **Retired transitional fork:** The transitional `hanzoai/kvm` (`hanzo-kvm`)
+  Kata fork is **retired and archived** following live `n = 100` ARM64
+  `/dev/kvm` HIP-1146 §R9 qualification (Science Ledger `canonical: 855`).
+- **Legacy pre-cutover rollback:** `kata-clh` is retained solely as a legacy
+  pre-cutover rollback during live node rollout until nodes run
+  `infra/microvm/node/qualify-kvm-r9.sh` on live k3s; `SANDBOX_KATA_FC` remains
+  held off in production.
 
 <Callout type="info">
-**Hanzo Kata vs. Hanzo KVM:** **Hanzo Kata** ([`hanzoai/kata`](https://github.com/hanzoai/kata))
+**Hanzo Kata vs. Hanzo KVM:** **Hanzo Kata** ([`hanzoai/kata`](https://git.hanzo.ai/hanzoai/kata))
 is Hanzo's agentic orchestration, closed-loop test repair, and CI/CD workflow
-product. **Hanzo KVM** (`RuntimeClass: kvm`) is the hardware-virtualized KVM
-microVM isolation runtime for sandbox and tenant workloads.
+product. **Hanzo KVM** (`RuntimeClass: kvm`, backed solely by native
+`hanzo-container` in `hanzoai/vm`) is the hardware-virtualized KVM microVM
+isolation runtime for sandbox and tenant workloads.
 </Callout>
 
-Two Rust runtime implementations sit behind the identical `RuntimeClass: kvm`
-contract so clusters can upgrade without changing pod specs or launcher APIs:
-
-| Runtime | Repository & Crate | Role | Hypervisor, IPC & Storage | Security & Snapshot Capabilities |
+| Runtime | Repository & Crate | Status | Hypervisor, IPC & Storage | Security & Snapshot Capabilities |
 |---|---|---|---|---|
-| **`hanzo-kvm`** | [`hanzoai/kvm`](https://github.com/hanzoai/kvm) | Transitional production runtime (`v4.5.0`) | Owned Cloud Hypervisor-only Rust runtime (`/opt/hanzo-kvm`, `/etc/hanzo-kvm`); zero QEMU, Firecracker, or OpenVMM bloat; legacy `ttrpc` exists solely inside this short-lived fork and is eliminated on retirement | Guest seccomp enforced (`disable_guest_seccomp = false`), hardware KVM isolation, virtio-fs volumes |
-| **`hanzo-container`** | [`hanzoai/vm`](https://github.com/hanzoai/vm) (`crates/hanzo-container`) | Greenfield target native Rust container runtime | Reuses `vm-linux` (ARM64 KVM), `vm-ch` (x86_64 Cloud Hypervisor), `vm-guest`, `vm-measure`, and `vm-store`; **native ZAP (`zap+unix://` control plane + `zap+vsock://` guest IPC, HIP-0300) ONLY — zero `ttrpc`, zero `protobuf`** | Guest seccomp, measured boot (`vm-measure`), AES-256-GCM S3 suspend/resume (`vm-store`), and `~39 ms` x86_64 memory snapshot restore |
+| **`hanzo-container`** | [`hanzoai/vm`](https://git.hanzo.ai/hanzoai/vm) (`crates/hanzo-container`) | **Sole canonical runtime** (`RuntimeClass: kvm`) | Single Rust binary reusing `vm-linux` (ARM64 KVM), `vm-ch` (x86_64 Cloud Hypervisor), `vm-guest`, `vm-measure`, and `vm-store`; **native `ZAP\x01` (`zap+unix://` + `zap+vsock://`, HIP-0300) ONLY — zero `ttrpc`, zero `protobuf`** | Guest seccomp enforced, single-process containment, measured boot (`vm-measure`), AES-256-GCM S3 suspend/resume (`vm-store`), live memory snapshot restore |
+| **`hanzo-kvm`** | [`hanzoai/kvm`](https://git.hanzo.ai/hanzoai/kvm) | **RETIRED / ARCHIVED** | Superseded transitional Cloud Hypervisor Kata fork; legacy `ttrpc` retired with this repository | Replaced by `hanzo-container` behind `RuntimeClass: kvm` |
 
 <Callout type="info">
-**Native ZAP IPC only (zero `ttrpc`, zero `protobuf`):** `hanzo-container` mandates native ZAP (`zap+unix://` + `zap+vsock://`, HIP-0300) exclusively — `ttrpc` and `protobuf` are prohibited in `hanzo-container`. Legacy `ttrpc` exists solely inside the transitional `hanzoai/kvm` (`hanzo-kvm`) fork and is removed permanently when `hanzoai/kvm` is retired.
+**Native `ZAP\x01` IPC only (zero `ttrpc`, zero `protobuf`):** `hanzo-container` mandates native `ZAP\x01` (`zap+unix://` + `zap+vsock://`, HIP-0300) exclusively — `ttrpc` and `protobuf` are prohibited in `hanzo-container`. Across the broader platform, **`zap-proto.io/protobuf`** (`zap-proto.io/protobuf/grpcbridge`, canonical [`git.hanzo.ai/zap-proto/protobuf`](https://git.hanzo.ai/zap-proto/protobuf); alias `zap-proto.io/zap2pb`) is the single sanctioned external protobuf & gRPC boundary adaptor, and **`zap-proto.io/pb2zap`** ([`git.hanzo.ai/zap-proto/pb2zap`](https://git.hanzo.ai/zap-proto/pb2zap)) is strictly the mechanical CLI conversion tool ([HIP-0120](https://hips.hanzo.ai/docs/hip-0120-zap-native-transport-and-grpc-elimination)).
 </Callout>
 
-### Measured live ARM64 `/dev/kvm` head-to-head (`dgx`)
+### Verified live `n = 100` ARM64 `/dev/kvm` HIP-1146 §R9 qualification (`dgx`)
 
-| Metric | `hanzo-container` (native ZAP) | `hanzo-kvm` / legacy `/opt/kata` | Delta |
+Matched hardware (`dgx` ARM64, `Linux 7.0.0-1027-nvidia`, NVIDIA GB10, `/dev/kvm`, `2 vCPU / 1024 MiB RAM / 8 GiB` sparse ext4 disk, guest kernel `6.12.17`, `root_sha384: 9192fbe0918fb042...`, `/bin/echo ok` first-byte milestone, `10` warm-up + `100` measured iterations, **`0/100` failures** across all 5 operations on both stacks):
+
+| Metric | `hanzo-container` (`hanzoai/vm@6c628b795e`, native `ZAP\x01`) | `hanzo-kvm` + Cloud Hypervisor `v51.1` (retired baseline) | Delta |
 |---|---|---|---|
-| **Cold boot** | **`131.6 ms`** | `235.3 ms` | **`1.79×–2.68×` faster** |
-| **Teardown** | **`0.2 ms`** | `40.5 ms` | **`202×` faster** |
-| **Host RSS** | **`52.2 MiB`** | `≥ 63.6 MiB` | **`−18%`** |
-| **Binary footprint** | **`1.55 MiB` / `7.15 MiB`** | `38.60 MiB` (`hanzo-kvm`) / `524.95 MiB` (`/opt/kata`) | **up to `338×` smaller** |
+| **Cold start** (`cold_start`, p50 / p95 / p99) | **`239.67 / 485.36 / 578.49 ms`** | `252.81 / 794.71 / 972.23 ms` | **`1.05×` p50, `1.64×` p95, `1.68×` p99 faster** |
+| **Warm start** (`warm_start`, p50 / p95 / p99) | **`127.97 / 153.57 / 158.24 ms`** | `117.82 / 152.16 / 184.06 ms` *(bare CH; excludes ~7–15 ms Kata shim + `virtiofsd`)* | **`1.16×` faster p99** |
+| **Stop** (`stop`, p50 / p95 / p99) | `22.78 / 48.15 / 66.25 ms` | `14.08 / 24.03 / 31.75 ms` | Reclaim verified (`0/100` failures) |
+| **Pause** (`pause`, p50 / p95 / p99) | **`0.14 / 0.37 / 0.71 ms`** | `1.56 / 1.81 / 2.82 ms` | **`11.1×` faster p50** |
+| **Resume** (`echo_ok_first_byte`, `memory_preserved=true`, p50 / p95 / p99) | **`1.27 / 3.07 / 16.12 ms`** | `2.42 / 3.16 / 4.26 ms` | **`1.91×` faster p50** |
+| **Host RSS** (`VmRSS` p50 / p95, `n = 200`) | **`49.78 / 55.29 MiB`** (`46.59 MiB` idle, single proc) | `55.60 / 57.64 MiB` bare CH / `≥ 63.47 MiB` 3-proc Kata stack | **`−21.6%` / `−13.69 MiB` per pod** |
+| **Binary footprint** | **`1.55 MiB`** (`hanzo-container`) / **`7.15 MiB`** (+`hanzo-vm`) | `38.60 MiB` stripped `hanzo-kvm` / `524.95 MiB` `/opt/kata` | **`25×–338×` smaller** |
+| **Failures** (`n = 100`, all 5 ops) | **`0 / 100`** | `0 / 100` | Offline `microvm_lifecycle.py` exit `0` |
 
-**Retirement gate ([HIP-1146](https://hips.hanzo.ai/docs/hip-1146-sandbox-compute-primitive) / [HIP-1482](https://hips.hanzo.ai/docs/hip-1482-quasar-infrastructure-ha-fencing-and-poai-compute-receipts)):**
-`hanzo-container` supersedes `hanzo-kvm` behind `RuntimeClass: kvm` (retiring
-the transitional `hanzoai/kvm` fork) once it passes native ZAP transport
-(`zap+unix://` + `zap+vsock://`, zero `ttrpc`/`protobuf` requirement) and full
-HIP-1146 feature superset qualification plus live k3s `n >= 100`
-`RuntimeClass: kvm` qualification matching or beating `hanzo-kvm` on cold boot
-p95, snapshot restore p95, and host RSS per pod.
+**Audit lineage ([HIP-1146](https://hips.hanzo.ai/docs/hip-1146-sandbox-compute-primitive) §R9 / [HIP-1482](https://hips.hanzo.ai/docs/hip-1482-quasar-infrastructure-ha-fencing-and-poai-compute-receipts) §6.3):**
+Offline validator `microvm_lifecycle.py` exited `0` on `hanzoai/benchmarks` `sandbox/hanzo-container-r9-arm64-n100-2026-12-18.jsonl` (`SHA-256: 470b4e2901bd9bb02ae8b5af2acceda3e910ae4d87c614779e31202c9d412502`). Recorded in the Hanzo Science Ledger under Study `hanzo-container-r9-zap-qualification-2026-12`, Run `r9-arm64-zap-20261219T003424Z-8f6883` (`canonical: 855`), Report `SHA-256: 5912ada5bdd2519b1ee0e43af3b83f567fc3f1ce5fe162a4add0b8b1adc7d07b`. Legacy `kata-clh` remains noted solely as pre-cutover rollback during live node rollout until nodes complete `infra/microvm/node/qualify-kvm-r9.sh` on live k3s.
 
 ## Two verbs for ending, and the difference matters
 

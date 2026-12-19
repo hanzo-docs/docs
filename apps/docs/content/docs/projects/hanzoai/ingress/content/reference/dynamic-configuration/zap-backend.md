@@ -1,12 +1,12 @@
 ---
 title: "ZAP-HTTP Backend Transport"
-description: "Use github.com/zap-proto/http for the ingress→backend hop on selected services."
+description: "Use zap-proto.io/http for the ingress→backend hop on selected services."
 ---
 
 # ZAP-HTTP Backend Transport
 
 The ingress controller can dial selected backend services using
-[`github.com/zap-proto/http`](https://github.com/zap-proto/http) instead
+[`zap-proto.io/http`](https://git.hanzo.ai/zap-proto/http) instead
 of `net/http`. External TLS termination is unchanged; only the
 in-cluster hop changes wire format.
 
@@ -57,7 +57,7 @@ If the resolved upstream for the `gateway` service is
 
 ## Notes
 
-- The wire format is `github.com/zap-proto/http` v0.1: length-prefixed
+- The wire format is `zap-proto.io/http` v0.1: length-prefixed
   Cap'n Proto frames over TCP. v0.2 will add the X-Wing PQ KEM
   handshake.
 - The backend service must speak ZAP-HTTP (use `zaphttp.ListenAndServe`

@@ -97,3 +97,10 @@ async fn main() -> Result<()> {
 | Agent Consensus | No | Built-in voting |
 
 ZAP includes **MCP Gateway Mode** for seamless migration from existing MCP servers.
+
+## External Protobuf & gRPC Interoperability ([HIP-0120](https://hips.hanzo.ai/docs/hip-0120-zap-native-transport-and-grpc-elimination))
+
+Internal Hanzo services speak native ZAP (`zap-proto.io/go`, canonical [`git.hanzo.ai/zap-proto`](https://git.hanzo.ai/zap-proto)) exclusively — never gRPC or `ttrpc`. For external interoperability and schema migration:
+
+- **`zap-proto.io/protobuf`** ([`git.hanzo.ai/zap-proto/protobuf`](https://git.hanzo.ai/zap-proto/protobuf), with `zap-proto.io/protobuf/grpcbridge`; backward-compatible alias `zap-proto.io/zap2pb`) — the **single sanctioned external protobuf & gRPC boundary adaptor** for bridging third-party gRPC/protobuf systems at the edge.
+- **`zap-proto.io/pb2zap`** ([`git.hanzo.ai/zap-proto/pb2zap`](https://git.hanzo.ai/zap-proto/pb2zap)) — strictly the **mechanical CLI conversion tool** for one-time `.proto` → `.zap` schema and Go AST migration (not an in-service runtime shim).
