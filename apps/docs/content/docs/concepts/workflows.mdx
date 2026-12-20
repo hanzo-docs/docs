@@ -12,8 +12,8 @@ want, and why none of them is called a loop.**
 | | What it is | Address |
 |---|---|---|
 | **[auto](/docs/openapi/auto)** | workflows that run themselves, on a schedule or a webhook | `/v1/auto` |
-| **[flow](/docs/openapi/flow)** | an agent workflow built on a visual canvas | `/v1/flow` |
-| **[workflow](/docs/openapi/workflow)** | the durable engine underneath | `/v1/workflow` |
+| **[flow](/docs/openapi/flow)** | saved workflows and **all executions** (`/v1/flow/runs` — sync DAG runs + durable async device runs) | `/v1/flow` (`/v1/flows`) |
+| **[workflow](/docs/openapi/workflow)** | the internal durable `hanzoai/tasks` engine underneath (worker claim wire) | `/v1/workflow` |
 | **[agents](/docs/concepts/agents)** | a model deciding what to do next | `/v1/agent` |
 
 Pick by who decides the next step. **auto** and **flow**: you did, in advance.
@@ -60,24 +60,27 @@ If you came here looking for "loops", this is the thing you wanted: repeated
 work, with the runaway case made structurally impossible instead of documented
 as a warning.
 
-## flow — the canvas
+## flow — saved workflows & unified runs (`/v1/flow`)
 
-[flow](/docs/openapi/flow) is a visual canvas for agent workflows: build it,
-run it, read every run. Four operations — `/v1/flow/workflows`,
-`/v1/flow/workflows/{workflow}`, `/v1/flow/runs`, `/v1/flow/status`.
+[flow](/docs/openapi/flow) is the **one flat execution surface** across Hanzo Cloud, de-complected cleanly into three orthogonal nouns:
 
-The product itself lives outside the cloud; what the cloud adds is exactly
-three things — identity, the tenant boundary, and the unified surface. It
-deliberately contributes no data model of its own, which is why its surface is
-four operations rather than forty.
+- **`/v1/devices`** — link, list, and revoke machines (immutable `dev_…` IDs; never mutable hostnames).
+- **`/v1/compute`** — machines, GPUs, clusters, and exclusive timeboxed leases (`/v1/compute/reservations`).
+- **`/v1/flow`** (aliased from `/v1/flows`) — saved `hanzo.flow/v1` DAG templates (`GET/POST /v1/flow`, `GET/PATCH/DELETE /v1/flow/{flow}`, `/enable`, `/disable`, `/run`) and **every execution** at `/v1/flow/runs`:
+  - `POST /v1/flow/runs` — pass `flow` (`wf_…`) to run a saved DAG synchronously, or omit `flow` and pass `{type, target?, input, priority?, reservation_id?, when_idle_only?}` to enqueue a durable async run onto any org device or a pinned `dev_…` ID.
+  - `GET /v1/flow/runs` — pass `?flow=wf_…` for a saved flow's history, or omit `flow` to list all org async runs (`?status=`, `?target=`, `?type=`, `?limit=`).
+  - `GET /v1/flow/runs/{id}` — inspect one run's closed status (`queued | running | stalled | completed | failed | canceled`), target, worker, failure cause, and result JSON.
+  - `POST /v1/flow/runs/{id}/cancel` — cancel a queued or running execution.
+
+All async runs delegate over the internal ZAP plane to the single shared `hanzoai/tasks` durable engine — zero duplicate queues, zero Temporal namespace/activity boilerplate exposed to callers.
 
 ## Getting work in
 
 - an **event** → [webhooks](/docs/webhooks) delivers it out,
   `/v1/auto/hooks/{source}/{event}` brings it in;
-- a **schedule** → a five-field cron on the flow, or on an
+- a **schedule** → a five-field cron on a flow (`/v1/flow`), or on an
   [agent](/docs/concepts/agents) that runs continuously;
-- a **queue** → [workflow](/docs/openapi/workflow), for work you enqueue yourself.
+- an **async device or GPU run** → `POST /v1/flow/runs` (with optional `target: "dev_…"` from `GET /v1/devices` and exclusive lease enforcement from `/v1/compute/reservations`).
 
 ## Next
 

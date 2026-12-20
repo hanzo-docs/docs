@@ -7,9 +7,10 @@ duration: 20 min
 prerequisites:
   - "A Hanzo secret key (`sk-...`)"
 objectives:
-  - "Query available GPU inventory and alerts on /v1/compute/gpus"
-  - "Inspect managed clusters and node pools on /v1/compute/clusters"
-  - "Monitor registered BYO fleet workers and jobs on /v1/compute/fleet"
+  - "Link and inspect machines by immutable `dev_…` IDs on `/v1/devices`"
+  - "Query available GPU inventory and alerts on `/v1/compute/gpus`"
+  - "Acquire exclusive timeboxed machine leases on `/v1/compute/reservations`"
+  - "Submit, monitor, and cancel async runs on `/v1/flow/runs`"
 surfaces:
   - cli
   - sdk
@@ -25,7 +26,10 @@ status: shipped
 
 ## Architecture & contract
 
-Managed GPU clusters expose pool scaling (`POST /v1/compute/clusters/{clusterId}/pools/{poolId}/scale`), while your own on-premise GPUs register as fleet workers (`/v1/compute/fleet/workers`) capable of claiming `/v1/train/jobs`.
+Hanzo separates machines, hardware capacity, and execution cleanly into three flat nouns:
+- **Devices (`/v1/devices`)** — link machines (`hanzo link`) and address them strictly by registry-issued `dev_…` IDs.
+- **Compute (`/v1/compute`)** — managed GPU cluster pools (`POST /v1/compute/clusters/{clusterId}/pools/{poolId}/scale`), live fleet workers (`/v1/compute/fleet/workers`), and atomic multi-node exclusive leases (`GET/POST/DELETE /v1/compute/reservations`).
+- **Flows & Runs (`/v1/flow/runs`)** — enqueue, list, inspect, and cancel async device/GPU runs (`POST /v1/flow/runs`, `GET /v1/flow/runs`, `GET /v1/flow/runs/{id}`, `POST /v1/flow/runs/{id}/cancel`) backed by the single shared durable `hanzoai/tasks` engine, with automatic `/v1/compute/reservations` enforcement.
 
 **Primary endpoint:** `GET /v1/compute/gpus` · **Status:** `shipped` · **Level:** `architect`
 
@@ -70,14 +74,15 @@ print(api.get_compute_fleet_workers())
 </Tab>
 <Tab value="HTTP">
 ```bash
-curl -s https://api.hanzo.ai/v1/compute/gpus \
+curl -s https://api.hanzo.ai/v1/devices \
   -H "Authorization: Bearer $HANZO_API_KEY" | jq '.'
 
-curl -s https://api.hanzo.ai/v1/compute/clusters \
+curl -s https://api.hanzo.ai/v1/compute/reservations \
   -H "Authorization: Bearer $HANZO_API_KEY" | jq '.'
 
-curl -s https://api.hanzo.ai/v1/compute/fleet/workers \
-  -H "Authorization: Bearer $HANZO_API_KEY" | jq '.'
+curl -s -X POST https://api.hanzo.ai/v1/flow/runs \
+  -H "Authorization: Bearer $HANZO_API_KEY" -H "Content-Type: application/json" \
+  -d '{"type":"hanzod.run","target":"dev_0123456789abcdef0123456789abcdef","input":{"command":["nvidia-smi"]}}' | jq '.'
 ```
 </Tab>
 <Tab value="MCP">
